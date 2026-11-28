@@ -348,6 +348,32 @@ pub const Ledger = struct {
         self.activity[donor_scope] = donor_next;
         self.activity[recipient_scope] = recipient_next;
     }
+
+    /// Books one internal face whose two sides moved by DIFFERENT f64 amounts
+    /// (soil relayering: the donor's census loss and the recipient's census
+    /// gain of one applied move differ by last-unit rounding at the larger
+    /// pool's scale). Each scope is debited/credited at its own delta so both
+    /// layer closures match their own storage bitwise. Amounts stay gross and
+    /// non-negative; nothing is netted or loosened.
+    pub fn accumulateAsymmetricTransfer(
+        self: *Ledger,
+        donor: ScopeAddress,
+        recipient: ScopeAddress,
+        donor_transfer: hourly.IntercellTransfer,
+        recipient_transfer: hourly.IntercellTransfer,
+    ) !void {
+        const donor_scope = try self.layout.index(donor);
+        const recipient_scope = try self.layout.index(recipient);
+        if (donor_scope == recipient_scope) return error.InvalidLayerConservationTransfer;
+        try validateTransfer(donor_transfer);
+        try validateTransfer(recipient_transfer);
+        const donor_next = try hourly.addActivities(self.activity[donor_scope], transferActivity(donor_transfer, .output));
+        const recipient_next = try hourly.addActivities(self.activity[recipient_scope], transferActivity(recipient_transfer, .input));
+        // Publish only after both sides validate. Failed attempts leave no
+        // one-sided scientific accounting side effect.
+        self.activity[donor_scope] = donor_next;
+        self.activity[recipient_scope] = recipient_next;
+    }
 };
 
 fn roundUpProduct(left: f64, right: f64) !f64 {
@@ -793,6 +819,10 @@ pub fn accumulateSoilRelayeringActivity(
                 const value = @field(record.transfer, field.name);
                 if (value < 0) return error.InvalidLayerConservationActivity;
             }
+            inline for (ti_compat.fieldViews(inventory.Storage)) |field| {
+                const value = @field(record.recipient_transfer, field.name);
+                if (value < 0) return error.InvalidLayerConservationActivity;
+            }
             const material = try storageToIntercellTransfer(.{
                 .water_m3 = record.transfer.water_m3,
                 .oxygen_g = record.transfer.oxygen_g,
@@ -827,7 +857,42 @@ pub fn accumulateSoilRelayeringActivity(
                 .cation_exchange_capacity_mol = record.transfer.cation_exchange_capacity_mol,
                 .anion_exchange_capacity_mol = record.transfer.anion_exchange_capacity_mol,
             });
-            const has_material = !std.meta.eql(material, hourly.IntercellTransfer{});
+            const material_in = try storageToIntercellTransfer(.{
+                .water_m3 = record.recipient_transfer.water_m3,
+                .oxygen_g = record.recipient_transfer.oxygen_g,
+                .hydrogen_g = record.recipient_transfer.hydrogen_g,
+                .residue_carbon_g = record.recipient_transfer.residue_carbon_g,
+                .organic_carbon_g = record.recipient_transfer.organic_carbon_g,
+                .carbon_dioxide_carbon_g = record.recipient_transfer.carbon_dioxide_carbon_g,
+                .plant_carbon_g = record.recipient_transfer.plant_carbon_g,
+                .plant_nitrogen_g = record.recipient_transfer.plant_nitrogen_g,
+                .plant_phosphorus_g = record.recipient_transfer.plant_phosphorus_g,
+                .residue_nitrogen_g = record.recipient_transfer.residue_nitrogen_g,
+                .organic_nitrogen_g = record.recipient_transfer.organic_nitrogen_g,
+                .dinitrogen_nitrogen_g = record.recipient_transfer.dinitrogen_nitrogen_g,
+                .ammonium_nitrogen_g = record.recipient_transfer.ammonium_nitrogen_g,
+                .nitrate_nitrogen_g = record.recipient_transfer.nitrate_nitrogen_g,
+                .residue_phosphorus_g = record.recipient_transfer.residue_phosphorus_g,
+                .organic_phosphorus_g = record.recipient_transfer.organic_phosphorus_g,
+                .phosphate_phosphorus_g = record.recipient_transfer.phosphate_phosphorus_g,
+                .aluminum_mol = record.recipient_transfer.aluminum_mol,
+                .iron_mol = record.recipient_transfer.iron_mol,
+                .calcium_mol = record.recipient_transfer.calcium_mol,
+                .magnesium_mol = record.recipient_transfer.magnesium_mol,
+                .sodium_mol = record.recipient_transfer.sodium_mol,
+                .potassium_mol = record.recipient_transfer.potassium_mol,
+                .sulfur_mol = record.recipient_transfer.sulfur_mol,
+                .chloride_mol = record.recipient_transfer.chloride_mol,
+                .silicon_mol = record.recipient_transfer.silicon_mol,
+                .sand_megagrams = record.recipient_transfer.sand_megagrams,
+                .silt_megagrams = record.recipient_transfer.silt_megagrams,
+                .clay_megagrams = record.recipient_transfer.clay_megagrams,
+                .rock_additive = record.recipient_transfer.rock_additive,
+                .cation_exchange_capacity_mol = record.recipient_transfer.cation_exchange_capacity_mol,
+                .anion_exchange_capacity_mol = record.recipient_transfer.anion_exchange_capacity_mol,
+            });
+            const has_material = !std.meta.eql(material, hourly.IntercellTransfer{}) or
+                !std.meta.eql(material_in, hourly.IntercellTransfer{});
             const has_heat = record.transfer.heat_megajoules != 0;
             const inactive_face = active < 2 or upper < first or upper >= first + active - 1;
             if (inactive_face) {
@@ -842,13 +907,14 @@ pub fn accumulateSoilRelayeringActivity(
                 (record.heat_direction == .none) != !has_heat)
                 return error.InvalidLayerConservationActivity;
             if (has_material)
-                try accumulateRelayeringDirection(&candidate, cell, upper, record.direction, material);
+                try accumulateRelayeringDirection(&candidate, cell, upper, record.direction, material, material_in);
             if (has_heat)
                 try accumulateRelayeringDirection(
                     &candidate,
                     cell,
                     upper,
                     record.heat_direction,
+                    .{ .heat_megajoules = record.transfer.heat_megajoules },
                     .{ .heat_megajoules = record.transfer.heat_megajoules },
                 );
         }
@@ -979,12 +1045,13 @@ fn accumulateRelayeringDirection(
     upper: usize,
     direction: soil_relayering_activity.Direction,
     transfer: hourly.IntercellTransfer,
+    recipient_transfer: hourly.IntercellTransfer,
 ) !void {
     const upper_address: ScopeAddress = .{ .kind = .soil_layer, .cell = cell, .layer = upper };
     const lower_address: ScopeAddress = .{ .kind = .soil_layer, .cell = cell, .layer = upper + 1 };
     switch (direction) {
-        .upper_to_lower => try ledger.accumulateTransfer(upper_address, lower_address, transfer),
-        .lower_to_upper => try ledger.accumulateTransfer(lower_address, upper_address, transfer),
+        .upper_to_lower => try ledger.accumulateAsymmetricTransfer(upper_address, lower_address, transfer, recipient_transfer),
+        .lower_to_upper => try ledger.accumulateAsymmetricTransfer(lower_address, upper_address, transfer, recipient_transfer),
         .none => return error.InvalidLayerConservationActivity,
     }
 }
@@ -1021,6 +1088,38 @@ test "soil relayering publishes material and negative enthalpy in independent di
     try std.testing.expectEqual(@as(f64, 4), lower.water_output_m3);
     try std.testing.expectEqual(@as(f64, 1), lower.carbon_output_g);
     try std.testing.expectEqual(@as(f64, 4), lower.heat_input_megajoules);
+}
+
+test "soil relayering debits donor and credits recipient at their own deltas" {
+    var sidecar = try soil_relayering_activity.Sidecar.init(
+        std.testing.allocator,
+        1,
+        2,
+        .{ .relative = 32 * std.math.floatEps(f64) },
+    );
+    defer sidecar.deinit();
+    try sidecar.beginAttempt();
+    try sidecar.stageBoundary(
+        0,
+        1,
+        0,
+        .{ .hydrogen_g = 1.0 },
+        .{ .hydrogen_g = 1.0e8 },
+        .{ .hydrogen_g = 0.9999999999999999 },
+        .{ .hydrogen_g = 1.0e8 },
+        0,
+    );
+    try sidecar.commitAttempt();
+    var ledger = try Ledger.init(std.testing.allocator, try Layout.init(1, 2, 1));
+    defer ledger.deinit();
+    try accumulateSoilRelayeringActivity(&ledger, &sidecar, &.{0}, &.{2});
+    const upper = ledger.activity[try ledger.layout.index(.{ .kind = .soil_layer, .cell = 0, .layer = 0 })];
+    const lower = ledger.activity[try ledger.layout.index(.{ .kind = .soil_layer, .cell = 0, .layer = 1 })];
+    // Donor (layer 1) books its own loss; recipient (layer 0) books its own
+    // gain - here 1 ulp of 1.0 versus an absorbed 0. Booking the donor value
+    // on both sides would credit layer 0 with mass its census never gained.
+    try std.testing.expectEqual(@as(f64, 1.1102230246251565e-16), lower.hydrogen_output_g);
+    try std.testing.expectEqual(@as(f64, 0), upper.hydrogen_input_g);
 }
 
 test "soil relayering adapter rejects inactive activity atomically" {

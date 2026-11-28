@@ -74,6 +74,12 @@ pub const Record = struct {
     /// material direction. `transfer.heat_megajoules` is always a magnitude.
     heat_direction: Direction = .none,
     transfer: inventory.Storage = .{},
+    /// Recipient-side material debit: the recipient's OWN census delta. Storage
+    /// arithmetic makes the donor loss and the recipient gain of one applied
+    /// move differ by last-unit rounding at the larger pool's scale, so each
+    /// side must be booked at its own delta for both layer closures to close
+    /// bitwise. Material fields only; heat stays on the donor-side record.
+    recipient_transfer: inventory.Storage = .{},
 };
 
 /// Attempt-atomic output for all internal soil faces. `accepted` is stable
@@ -203,6 +209,7 @@ pub const Sidecar = struct {
         if (self.staged[index].direction != .none)
             return error.DuplicateRelayeringActivityBoundary;
         var transfer: inventory.Storage = .{};
+        var recipient_transfer: inventory.Storage = .{};
         var heat_direction: Direction = .none;
         inline for (ti_compat.fieldViews(inventory.Storage)) |field| {
             const before_donor = @field(donor_before, field.name);
@@ -272,6 +279,10 @@ pub const Sidecar = struct {
                 // but the matching recipient addition remains representable,
                 // retain the latter rather than dropping a real sub-ULP transfer.
                 @field(transfer, field.name) = if (loss > 0) loss else gain;
+                // Recipient closure needs its own delta; heat remains booked
+                // from the donor-side magnitude with its independent direction.
+                if (comptime !std.mem.eql(u8, field.name, "heat_megajoules"))
+                    @field(recipient_transfer, field.name) = gain;
             }
         }
         try transfer.validate();
@@ -282,6 +293,7 @@ pub const Sidecar = struct {
             .direction = if (donor_layer == upper) .upper_to_lower else .lower_to_upper,
             .heat_direction = heat_direction,
             .transfer = transfer,
+            .recipient_transfer = recipient_transfer,
         };
     }
 
@@ -316,6 +328,33 @@ test "relayering activity retains exact lower-to-upper donor debit and recipient
     try std.testing.expectEqual(Direction.lower_to_upper, accepted.direction);
     try std.testing.expectEqual(@as(f64, 4), accepted.transfer.water_m3);
     try std.testing.expectEqual(@as(f64, 1), accepted.transfer.residue_carbon_g);
+}
+
+test "relayering activity books each side at its own census delta" {
+    var sidecar = try Sidecar.init(
+        std.testing.allocator,
+        1,
+        2,
+        .{ .relative = 32 * std.math.floatEps(f64) },
+    );
+    defer sidecar.deinit();
+    try sidecar.beginAttempt();
+    // One applied hydrogen move whose donor loss (1 ulp of 1.0) is absorbed
+    // silently by the recipient's 1e8 pool: the two census deltas differ.
+    try sidecar.stageBoundary(
+        0,
+        1,
+        0,
+        .{ .hydrogen_g = 1.0 },
+        .{ .hydrogen_g = 1.0e8 },
+        .{ .hydrogen_g = 0.9999999999999999 },
+        .{ .hydrogen_g = 1.0e8 },
+        0,
+    );
+    try sidecar.commitAttempt();
+    const accepted = try sidecar.record(0, 0);
+    try std.testing.expectEqual(@as(f64, 1.1102230246251565e-16), accepted.transfer.hydrogen_g);
+    try std.testing.expectEqual(@as(f64, 0), accepted.recipient_transfer.hydrogen_g);
 }
 
 test "relayering activity rejects reversal and preserves the prior accepted attempt" {
