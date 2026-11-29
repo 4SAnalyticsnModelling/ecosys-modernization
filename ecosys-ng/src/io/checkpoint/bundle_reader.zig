@@ -7,6 +7,7 @@ const development_checkpoint = @import("plant_development_checkpoint.zig");
 const root_checkpoint = @import("plant_root_checkpoint.zig");
 const canopy_checkpoint = @import("canopy_state_checkpoint.zig");
 const biogeochemistry_checkpoint = @import("soil_biogeochemistry_checkpoint.zig");
+const fertilizer_inventory = @import("../../management/fertilizer_nitrogen_inventory.zig");
 const organic_checkpoint = @import("soil_organic_checkpoint.zig");
 const transport_checkpoint = @import("transport_state_checkpoint.zig");
 const geometry_checkpoint = @import("soil_geometry_checkpoint.zig");
@@ -85,6 +86,29 @@ pub const LiveTargets = struct {
     plant_accounting: accounting_checkpoint.View,
 };
 
+/// ISSUE-133 producer parity: `daily_nitrogen_input_g_n` is the in-hour
+/// fertilizer booking sidecar owned by the management layer. It is
+/// deliberately absent from the checkpoint byte stream, so a rehydrated
+/// bundle buffer is freshly zeroed; swapping such a bundle into live would
+/// silently discard nitrogen applied earlier the same day (the day-end
+/// audit books the event from this buffer and the nitrogen mass identity
+/// loses exactly that application). Carrying the live sidecar contents into
+/// the bundle state before the owner swap makes live keep the current day's
+/// booking after every exchange, in both the capture and the rollback
+/// direction. Recovery replays only the science stages, never management,
+/// so the sidecar must survive the exchange unchanged.
+pub fn carryFertilizerDailyBookingSidecar(
+    bundle_fertilizer: anytype,
+    live_fertilizer: anytype,
+) !void {
+    if (bundle_fertilizer.daily_nitrogen_input_g_n.len != live_fertilizer.daily_nitrogen_input_g_n.len)
+        return error.FertilizerDailyBookingSidecarMismatch;
+    @memcpy(
+        bundle_fertilizer.daily_nitrogen_input_g_n,
+        live_fertilizer.daily_nitrogen_input_g_n,
+    );
+}
+
 /// The fallible validation happens before the first exchange. After it
 /// succeeds every operation is a no-fail pointer/slice-owner swap. `bundle`
 /// then owns the replaced states, allowing its normal `deinit` to release them.
@@ -141,6 +165,12 @@ fn swapValidatedIntoLive(bundle: *OwnedBundle, targets: LiveTargets, comptime ro
     std.mem.swap(@TypeOf(bundle.soil_biogeochemistry.microbial_thermal_adaptation), &bundle.soil_biogeochemistry.microbial_thermal_adaptation, @constCast(targets.soil_biogeochemistry.microbial_thermal_adaptation));
     std.mem.swap(@TypeOf(bundle.soil_biogeochemistry.chemistry), &bundle.soil_biogeochemistry.chemistry, @constCast(targets.soil_biogeochemistry.chemistry));
     std.mem.swap(@TypeOf(bundle.soil_biogeochemistry.available_nutrients), &bundle.soil_biogeochemistry.available_nutrients, @constCast(targets.soil_biogeochemistry.available_nutrients));
+    // ISSUE-133 producer parity: the fertilizer booking sidecar keeps live
+    // day-end audit inputs across every owner exchange.
+    try carryFertilizerDailyBookingSidecar(
+        &bundle.soil_biogeochemistry.fertilizer,
+        targets.soil_biogeochemistry.fertilizer,
+    );
     std.mem.swap(@TypeOf(bundle.soil_biogeochemistry.fertilizer), &bundle.soil_biogeochemistry.fertilizer, @constCast(targets.soil_biogeochemistry.fertilizer));
     std.mem.swap(@TypeOf(bundle.soil_biogeochemistry.mineral_fertilizer), &bundle.soil_biogeochemistry.mineral_fertilizer, @constCast(targets.soil_biogeochemistry.mineral_fertilizer));
     std.mem.swap(@TypeOf(bundle.soil_biogeochemistry.fertilizer_band), &bundle.soil_biogeochemistry.fertilizer_band, @constCast(targets.soil_biogeochemistry.fertilizer_band));
@@ -599,4 +629,37 @@ test "bundle reader accepts portable manifest names at the I/O boundary" {
     try std.testing.expect(safeFileName("restart"));
     try std.testing.expect(safeFileName("restart-1.manifest"));
     try std.testing.expect(safeFileName("restart.1.manifest"));
+}
+
+test "ISSUE-133 fertilizer booking sidecar survives the bundle owner swap" {
+    var bundle_fertilizer = try fertilizer_inventory.State.init(std.testing.allocator, 3, 2);
+    defer bundle_fertilizer.deinit();
+    var live_fertilizer = try fertilizer_inventory.State.init(std.testing.allocator, 3, 2);
+    defer live_fertilizer.deinit();
+    live_fertilizer.daily_nitrogen_input_g_n[0] = 13.8;
+    live_fertilizer.daily_nitrogen_input_g_n[2] = 0.25;
+
+    // Rehydrated checkpoints always rehydrate the sidecar zeroed; carrying the
+    // live contents first means the owner swap keeps the day's booking live.
+    try carryFertilizerDailyBookingSidecar(&bundle_fertilizer, &live_fertilizer);
+    try std.testing.expectEqual(@as(f64, 13.8), bundle_fertilizer.daily_nitrogen_input_g_n[0]);
+    try std.testing.expectEqual(@as(f64, 0), bundle_fertilizer.daily_nitrogen_input_g_n[1]);
+    try std.testing.expectEqual(@as(f64, 0.25), bundle_fertilizer.daily_nitrogen_input_g_n[2]);
+
+    // The exchange then leaves the live buffer holding the booking exactly,
+    // including through the rollback direction's second exchange back.
+    std.mem.swap(fertilizer_inventory.State, &bundle_fertilizer, &live_fertilizer);
+    try std.testing.expectEqual(@as(f64, 13.8), live_fertilizer.daily_nitrogen_input_g_n[0]);
+    std.mem.swap(fertilizer_inventory.State, &bundle_fertilizer, &live_fertilizer);
+    try std.testing.expectEqual(@as(f64, 13.8), live_fertilizer.daily_nitrogen_input_g_n[0]);
+    try std.testing.expectEqual(@as(f64, 0.25), live_fertilizer.daily_nitrogen_input_g_n[2]);
+
+    // Extent mismatch is fatal before any bytes move.
+    var small_bundle = try fertilizer_inventory.State.init(std.testing.allocator, 2, 2);
+    defer small_bundle.deinit();
+    try std.testing.expectError(
+        error.FertilizerDailyBookingSidecarMismatch,
+        carryFertilizerDailyBookingSidecar(&small_bundle, &live_fertilizer),
+    );
+    try std.testing.expectEqual(@as(f64, 0), small_bundle.daily_nitrogen_input_g_n[0]);
 }
