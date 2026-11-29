@@ -2,21 +2,27 @@
   "base_commit": "3e4ec5c",
   "cycle": 15,
   "gates": {},
+  "next_action": "scope corrected: D-34 source files + kit actual dir name (cycle15-diagnose-132-20261127); retention manifest bound",
   "owned_paths": [
     ".agent/state.md",
     ".agent/cycles/cycle_00015.md",
     "audit/issues/",
-    "audit/experiments/cycle15-h132-20261127/",
-    "audit/runs/ottawa/cycle15-"
+    "audit/experiments/cycle15-diagnose-132-20261127/",
+    "audit/runs/ottawa/cycle15-",
+    "ecosys-ng/src/soil/profile/relayering_activity.zig",
+    "ecosys-ng/src/validation/layer_local_conservation.zig"
   ],
   "record": ".agent/cycles/cycle_00015.md",
+  "retention_manifest": "audit/experiments/cycle15-diagnose-132-20261127/retention.md",
   "schema_version": 2,
   "scope": [
     ".agent/state.md",
     ".agent/cycles/cycle_00015.md",
     "audit/issues/",
-    "audit/experiments/cycle15-h132-20261127/",
-    "audit/runs/ottawa/cycle15-"
+    "audit/experiments/cycle15-diagnose-132-20261127/",
+    "audit/runs/ottawa/cycle15-",
+    "ecosys-ng/src/soil/profile/relayering_activity.zig",
+    "ecosys-ng/src/validation/layer_local_conservation.zig"
   ],
   "status": "PLANNING",
   "target": "issue-132: hydrogen layer-scope ledger deficit at 37445 after bounded-recovery publication (cell=6 sliver band); root-cause with receipts, fix producer-parity WITHOUT touching ledger bounds, resume lane from checkpoint 37224 through 37445 toward natural scene-5 end 43824"
