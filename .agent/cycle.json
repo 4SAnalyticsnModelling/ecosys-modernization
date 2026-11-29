@@ -1,9 +1,13 @@
 {
   "base_commit": "3e4ec5c",
+  "closure": {
+    "at": "2026-11-29T01:46:45.865300+00:00",
+    "summary": "issue-132 ACCEPTED: relayering per-side ledger booking (D-34, 271a98d). Root cause bitwise-proven (boundary record delta -2.6440557e-17 == L9 fatal residual). Verification lane ship132 (__text b4fe335933680f09fa91) cleared hour 37445 with zero conservation failures over doy 91..135 then fail-closed at NEW frontier 38328 (NitrogenMassBalanceLost == 13.8 g/m2 fertilizer event 16-05-2002, resume-path audit lane) registered as issue-133 for cycle 16. Four-way suites rc=0; no gate/tolerance/physics change; deck retained at checkpoint 38184 (manifest bound)."
+  },
   "cycle": 15,
   "gates": {
     "G1": {
-      "candidate_digest": "89dbd7cb15a73f6e248734961719bf974d6b60d00466293e373f33eec4cedf99",
+      "candidate_digest": "94242d242449a0db6bb8dc8fedf18189f629891af2945496870e531f0e54ad2f",
       "dependencies": {
         "contents": {
           ".agent/toolchain.json": "8aa621bd8426191bdc743567fc042a7eb955e56d5b24bee16e0796e96ba84a5c",
@@ -66,7 +70,7 @@
       "result": "PASS"
     },
     "G2": {
-      "candidate_digest": "89dbd7cb15a73f6e248734961719bf974d6b60d00466293e373f33eec4cedf99",
+      "candidate_digest": "94242d242449a0db6bb8dc8fedf18189f629891af2945496870e531f0e54ad2f",
       "dependencies": {
         "contents": {
           ".agent/toolchain.json": "8aa621bd8426191bdc743567fc042a7eb955e56d5b24bee16e0796e96ba84a5c",
@@ -129,7 +133,7 @@
       "result": "PASS"
     },
     "G3": {
-      "candidate_digest": "89dbd7cb15a73f6e248734961719bf974d6b60d00466293e373f33eec4cedf99",
+      "candidate_digest": "94242d242449a0db6bb8dc8fedf18189f629891af2945496870e531f0e54ad2f",
       "dependencies": {
         "contents": {
           ".agent/toolchain.json": "8aa621bd8426191bdc743567fc042a7eb955e56d5b24bee16e0796e96ba84a5c",
@@ -188,11 +192,11 @@
           "sha256": "19926b6c8fc4b31ff4e6511975f394c8eb8857b52a0aed31471aab131ed76464"
         }
       ],
-      "reason": "no process physics or production storage change; ledger booking plumbing only; legacy has no layer-scope hydrogen ledger - production census bit-identical pre/post fix",
+      "reason": "no process physics or production storage change; ledger booking plumbing only; legacy has no layer-scope hydrogen ledger; production census bit-identical pre/post fix",
       "result": "PASS"
     },
     "G4": {
-      "candidate_digest": "89dbd7cb15a73f6e248734961719bf974d6b60d00466293e373f33eec4cedf99",
+      "candidate_digest": "94242d242449a0db6bb8dc8fedf18189f629891af2945496870e531f0e54ad2f",
       "dependencies": {
         "contents": {
           ".agent/toolchain.json": "8aa621bd8426191bdc743567fc042a7eb955e56d5b24bee16e0796e96ba84a5c",
@@ -251,11 +255,11 @@
           "sha256": "19926b6c8fc4b31ff4e6511975f394c8eb8857b52a0aed31471aab131ed76464"
         }
       ],
-      "reason": "ship132 double-build identical __text b4fe335933680f09fa91, differs from ship131 as production change requires; engine file sha bound in retention",
+      "reason": "ship132 double-build identical __text b4fe335933680f09fa91, differs from ship131 as production change requires; engine file sha bound in retention manifest",
       "result": "PASS"
     },
     "G5": {
-      "candidate_digest": "89dbd7cb15a73f6e248734961719bf974d6b60d00466293e373f33eec4cedf99",
+      "candidate_digest": "94242d242449a0db6bb8dc8fedf18189f629891af2945496870e531f0e54ad2f",
       "dependencies": {
         "contents": {
           ".agent/toolchain.json": "8aa621bd8426191bdc743567fc042a7eb955e56d5b24bee16e0796e96ba84a5c",
@@ -322,7 +326,7 @@
       "result": "PASS"
     },
     "G6": {
-      "candidate_digest": "89dbd7cb15a73f6e248734961719bf974d6b60d00466293e373f33eec4cedf99",
+      "candidate_digest": "94242d242449a0db6bb8dc8fedf18189f629891af2945496870e531f0e54ad2f",
       "dependencies": {
         "contents": {
           ".agent/toolchain.json": "8aa621bd8426191bdc743567fc042a7eb955e56d5b24bee16e0796e96ba84a5c",
@@ -381,11 +385,11 @@
           "sha256": "19926b6c8fc4b31ff4e6511975f394c8eb8857b52a0aed31471aab131ed76464"
         }
       ],
-      "reason": "logs gz-verified pre-commit, raw pruned; gitignored evidence/runs kept out of owned_paths; retention manifest bound in ledger",
+      "reason": "logs gz-verified pre-commit, raw pruned; gitignored evidence/runs kept out of owned_paths; deck retention manifest JSON bound in ledger",
       "result": "PASS"
     },
     "G7": {
-      "candidate_digest": "89dbd7cb15a73f6e248734961719bf974d6b60d00466293e373f33eec4cedf99",
+      "candidate_digest": "94242d242449a0db6bb8dc8fedf18189f629891af2945496870e531f0e54ad2f",
       "dependencies": {
         "contents": {
           ".agent/toolchain.json": "8aa621bd8426191bdc743567fc042a7eb955e56d5b24bee16e0796e96ba84a5c",
@@ -448,7 +452,7 @@
       "result": "PASS"
     },
     "G9": {
-      "candidate_digest": "89dbd7cb15a73f6e248734961719bf974d6b60d00466293e373f33eec4cedf99",
+      "candidate_digest": "94242d242449a0db6bb8dc8fedf18189f629891af2945496870e531f0e54ad2f",
       "dependencies": {
         "contents": {
           ".agent/toolchain.json": "8aa621bd8426191bdc743567fc042a7eb955e56d5b24bee16e0796e96ba84a5c",
@@ -517,7 +521,14 @@
     ".agent/cycles/cycle_00015.md",
     "audit/issues/",
     "audit/experiments/cycle15-diagnose-132-20261127/",
-    "audit/runs/ottawa/cycle15-",
+    "audit/runs/ottawa/cycle15-p132a-20261127/",
+    "audit/runs/ottawa/cycle15-p132b-20261127/",
+    "audit/runs/ottawa/cycle15-p132c-20261127/",
+    "audit/runs/ottawa/cycle15-p132d-20261127/",
+    "audit/runs/ottawa/cycle15-p132e-20261127/",
+    "audit/runs/ottawa/cycle15-p132f-20261127/",
+    "audit/runs/ottawa/cycle15-p132f2-20261127/",
+    "audit/runs/ottawa/cycle15-verify-ship132-20261128/",
     "ecosys-ng/src/soil/profile/relayering_activity.zig",
     "ecosys-ng/src/validation/layer_local_conservation.zig"
   ],
@@ -529,10 +540,18 @@
     ".agent/cycles/cycle_00015.md",
     "audit/issues/",
     "audit/experiments/cycle15-diagnose-132-20261127/",
-    "audit/runs/ottawa/cycle15-",
+    "audit/runs/ottawa/cycle15-p132a-20261127/",
+    "audit/runs/ottawa/cycle15-p132b-20261127/",
+    "audit/runs/ottawa/cycle15-p132c-20261127/",
+    "audit/runs/ottawa/cycle15-p132d-20261127/",
+    "audit/runs/ottawa/cycle15-p132e-20261127/",
+    "audit/runs/ottawa/cycle15-p132f-20261127/",
+    "audit/runs/ottawa/cycle15-p132f2-20261127/",
+    "audit/runs/ottawa/cycle15-verify-ship132-20261128/",
     "ecosys-ng/src/soil/profile/relayering_activity.zig",
     "ecosys-ng/src/validation/layer_local_conservation.zig"
   ],
-  "status": "PLANNING",
+  "status": "DECIDED",
+  "sync_status": "PENDING",
   "target": "issue-132: hydrogen layer-scope ledger deficit at 37445 after bounded-recovery publication (cell=6 sliver band); root-cause with receipts, fix producer-parity WITHOUT touching ledger bounds, resume lane from checkpoint 37224 through 37445 toward natural scene-5 end 43824"
 }
