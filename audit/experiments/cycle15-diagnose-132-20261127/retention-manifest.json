@@ -1,0 +1,58 @@
+{
+ "policy": "retain-through-F7-and-reproducibility",
+ "note": "frozen v19 verification deck retained in place for cycle 16 resume from hour 38184 (issue-133 frontier 38328); journals rotate and are not hash-bound; do not delete until F7.",
+ "artifacts": [
+  {
+   "path": ".tmp/cycle121/v19-deck/ecosys_ng",
+   "sha256": "d9437b32e17f55b8251694b19dfef7991ae1d58ca4f23ad0fcfc04971b86e0f7"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/restart.manifest",
+   "sha256": "e10049dcf3976394f2d94a725d30a0c5b70bad3f00d1404d2725cc8f2dd36638"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/38184.grid_and_plants.bin",
+   "sha256": "b65bdd43da23b635350c20942019d18c989c343b9dcd1a0391830a1a563f9a90"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/38184.landscape_mass_balance.bin",
+   "sha256": "2366e428e5cf59f93887c1b6c01c779e9a8487efe504741aff9b23ad9469604b"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/38184.plant_accounting.bin",
+   "sha256": "424c352cb68d94a3512d737898d622ff80ae7005106a9196ba8656c7fbf85050"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/38184.plant_canopy.bin",
+   "sha256": "7d191a1a13adc9c25e8eab60b78155cf7d53765486737b852574a0eeaf42b98e"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/38184.plant_development.bin",
+   "sha256": "065cf666a5264f09df63507ca07c7e5e8acf65b54b22093564ce0693d251b6bd"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/38184.plant_metadata.bin",
+   "sha256": "dc2cc7cd448d05830fdefcf160e5a10d43859991c5539abd3604597a37ef6d84"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/38184.plant_roots.bin",
+   "sha256": "a0c3ef6ec34ab1781557d0dff40919309f80198d2b79fd8df3ec7cf5761f5f8a"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/38184.soil_biogeochemistry.bin",
+   "sha256": "dc23524fa682a247e8d7bdac74792fff4b9f89177e2f4666822a53b6747f57c4"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/38184.soil_geometry_and_hydrology.bin",
+   "sha256": "33092c03d1700f3bb37f4a08f748ad4cfb94188858143f5cb3b014c273ff4aac"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/38184.soil_organic_matter.bin",
+   "sha256": "5491ff5300f450dbe09a2491e136a94e2f8f9fca59730a7596d7c5ad4da584e4"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/38184.solute_gas_and_snow_transport.bin",
+   "sha256": "530107d3a3ab734f4248bbb6c02b7e6f590e829ed7f1a18a1bcaacf2d6902713"
+  }
+ ]
+}
