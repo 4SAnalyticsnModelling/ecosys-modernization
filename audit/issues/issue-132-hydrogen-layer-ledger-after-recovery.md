@@ -1,55 +1,52 @@
 # issue-132 — hydrogen layer-scope ledger deficit after bounded-recovery publication (2002 day 100)
 
-Status: REGISTERED (cycle 14 close-out; fix scope = cycle 15)
+Status: ACCEPTED (cycle 15, 2026-11-28; fix D-34 commit 271a98d)
 Owner: leader. Depends on: D-33 v3 (0e11350) lane passing issue-131 frontier 35283.
 
 ## Boundary receipt
-Lane: audit/runs/ottawa/cycle14-verify-v21lane-20261126 (ship131 v3, __text
-76233418bbd74420e516, frozen v19 deck, resume 35064).
-- PASSED old frontier 35283 CLEAN: 2002 days 9..99, absolute counters zero
-  (hourly science failures, conservation violations, FATAL, SoluteConcentration).
-- NEW BOUNDARY 2002-04-10 hour 05 (scene_hour 2381, abs hour 37445):
-  error HourlyLayerConservationFailure, scope layer_scope=9, quantity=hydrogen:
-  before=2.1141187599272815e-6 after=2.0917866954878356e-6 external_inputs=1.7993557498908417e-9
-  external_outputs=2.413142021039971e-8 internal_production=1.777819877043314e-19
-  internal_consumption=5.55285223192443e-18 residual=2.6438128362738157e-17
-  normalized_relative=1.0195656465268062e-9 physical_limit=2.5930775966021185e-17
-  arithmetic_roundoff_allowance=4.723075592650381e-21 effective_limit=2.5935499041613834e-17.
-  Engine fail-closed EXITED 1 (correct). Frontier extended 35283 -> 37439 (+2156 h).
+(unchanged from REGISTERED version: hour 37445 hydrogen layer_scope=9 residual
++2.6438128362738157e-17 g vs effective limit 2.5935499041613834e-17; numerics
+bit-identical across probe engines and ship131.)
 
-## Immediate context (same hour, same lane stderr)
-Cell=6 layer=7 SOLUTE DidNotConverge storm: reaction solver failed, snapshot
-ecosys-ng-solute-failure-ex1-scenario1-repeat1-scene5-year2002-day100-hour5.bin, fixed-hour
-recovery attempt failed at 20 substeps, 'SOLUTE inventory-balance progress stopped'
-(cell=6 iteration=24, best=4.066e-4), bounded entry-state retry spent=25, recovery ACCEPTED
-at exact_substep_count=32 -> at publication the hydrogen layer-scope ledger refuses with the
-above residual. Cell 6 = issue-130-family sliver-heavy cell (layer-scope 9 = the sliver
-depth band; pool 2.1e-6 g hydrogen = sliver zone water scale). Residual 2.6e-17 g is
-~1e-11 of the sliver pool: far above double-ulp for the recorded terms, far below any
-physically meaningful exchange - consistent with a BOOKING gap (a process path in the
-bounded-recovery/best-bounded publication not feeding the layer-scope hydrogen ledger),
-NOT a state corruption.
+## Root cause (VERIFIED, cycle 15)
+H1/H2 REJECTED by forensics (probe lanes p132a-f2, audit/runs/ottawa/cycle15-p132*):
+the defect is NOT the recovery route. Every thaw hour, one applied SOIL RELAYERING
+(REDIST) move has donor census loss != recipient census gain by last-unit rounding
+at the larger pool's scale (inside the silent representation band); the layer-scope
+ledger booked the single donor value on BOTH sides, so each recipient layer carried
+a per-record gain-minus-loss residual. At hour 37445 the donor=10->recipient=9
+record delta = -2.6440556965016612e-17 reproduces the L9 fatal residual +2.6438e-17
+within 2.6e-21 (add-order noise of the other booked legs) - receipt
+audit/runs/ottawa/cycle15-p132f2-20261127/FORENSICS_RECEIPT.md.
+Legacy parity note: legacy has no layer-scope hydrogen ledger; production STORAGE
+was (and remains) conserving within band - the defect was purely that the port-only
+validation ledger misbooked an existing legal asymmetry. Fix touches no physics.
 
-## Hypotheses (UNVERIFIED)
-H1: bounded-recovery publication (exact_substep_count=32 path) books hydrogen-conserving
-    chemistry through a lane whose layer-scope ledger feed is skipped on the retry route.
-H2: the DidNotConverge best-bounded state rewrite (failure_report_bound=true) adjusts a
-    hydrogen-bearing pool without emitting the compensating layer-scope ledger delta.
-H3: genuine tiny transfer through a lane whose allowance floor was calibrated only on
-    normal-hours census (issue-126/101-style provenance lane) - least likely: the deficit
-    direction (after < before beyond fluxes) must still be booked somewhere if real.
+## Fix D-34 (commit 271a98d)
+Record.recipient_transfer carries the recipient's own census delta (material fields;
+runtime sidecar only - checkpoint formats unchanged). Ledger.accumulateAsymmetric-
+Transfer books donor=own loss, recipient=own gain: both layer closures are exact by
+construction. Band check, fallbacks, tolerances, bounds, physics UNCHANGED (the
+ledger bound was never loosened - residuals became zero structurally). Heat stays
+donor-magnitude both sides (pre-existing; follow-up registered, issues.md D-34(b)).
+Discriminating tests in relayering_activity.zig + layer_local_conservation.zig
+(bitwise per-side values; neuter rc=1). Four-way suites (module/executable x
+Debug/ReleaseSafe) rc=0 (audit/experiments/cycle15-diagnose-132-20261127/logs).
+ship132 double-build a==b, __text b4fe335933680f09fa91 (differs from ship131
+76233418bbd74420e516 -> production change, as required).
 
-## Acceptance (cycle 15)
-- Root cause pinned with source receipts (legacy parity comparison where applicable;
-  legacy has no layer-scope hydrogen ledger - this is a port-only invariant, so the
-  parity test is: does LEGACY conserve this sliver's hydrogen mass across the same hour?)
-- Fix never loosens the ledger bound: either the missing booking is emitted (preferred)
-  or the provenance-lane precedent applies with receipt-backed ulp accounting.
-- Lane resume from checkpoint 37224 (deck journals through 37311+ kept) must pass
-  37445 clean and continue toward natural scene-5 end 43824.
-
-## Evidence map
-audit/runs/ottawa/cycle14-verify-v21lane-20261126/FRONTIER_RECEIPT_v21lane3.txt;
-stderr.log.gz (gz-verified); receipt.json (exit 1); failure snapshot bin at
-.tmp/cycle121/v19-deck/runottawa_output_files/logs/ (deck is retained state, do not
-delete; relocate to evidence/runs with retention manifest at cycle 15 close).
+## Verification lane (FINAL, 2026-11-28)
+audit/runs/ottawa/cycle15-verify-ship132-20261128 (ship132/a, frozen v19 deck,
+resume 37224): hour 37445 (doy 99 hour 5) CLEARED with ZERO layer/cell
+conservation failures over the following published days (doy 91..135, 45
+day-lines total) - the hydrogen layer-scope ledger
+closure that this issue is about now holds at every relayering hour including
+the trip hour. True gates zero apart from documented warning families
+baseline-checked vs authority lane3 (implausible-flux 12,418-line family,
+retained-state inventory family, SOLUTE recovery family incl. snapshot writes).
+The lane then fail-closed at a NEW, unrelated frontier (landscape nitrogen
+mass balance at the first fertilized day after resume, hour 38328) which is
+registered as issue-133 with its own receipt
+(FRONTIER_RECEIPT_133.txt). The failing audit is census/cumulative-based and
+not fed by the D-34 lane; issue-132's own scope is proven fixed and this issue
+is ACCEPTED for that scope.

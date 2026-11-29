@@ -1,0 +1,27 @@
+FRONTIER RECEIPT - cycle 15 verification lane (ship132, __text b4fe335933680f09fa91)
+
+Deck: frozen v19 deck, resume 37224. Engine EXITED 1 (fail-closed, receipt.json).
+
+PASSED: hour 37445 (issue-132 boundary, day100 hour5) with ZERO layer/cell
+conservation failures (previously fatal hydrogen layer_scope=9). Clean margin:
+2002 days 91..135 published (45 day-advanced lines, scene_weather_hours 2400..3240),
+true gates zero apart from documented warning families baseline-checked against
+authority lane3 (implausible-flux 12,418-line family, retained-state inventory
+family, SOLUTE DidNotConverge/recovery family incl. snapshot writes).
+
+NEW BOUNDARY: fatal NitrogenMassBalanceLost while publishing day 136 (2002),
+boundary hour 38328 (=35064+24*136):
+  error: nitrogen mass balance lost: day=136 year=2002
+         deviation_per_m2=1.379999999995357e1 tolerance_per_m2=1.4120709228964566e-7
+  error: NitrogenMassBalanceLost
+Deviation 13.8 g N/m2 is 8 orders above tolerance and equals a whole management-
+event magnitude (magnitude suspiciously exact: 1.38e1); audit site
+ecosys-ng/src/validation/mass_balance_audit.zig:697 (day-end audit,
+shouldAudit(is_day_end,...)); census+cumulative-flux based, NOT fed by the
+layer-local ledger touched by D-34. Last 'soil phase limiting block' error lines
+(3 in whole log) appear adjacent (thaw-period solver attempts).
+
+Deck state after natural death: restart.manifest -> checkpoint 38184 (2002 day 130,
+9 bins), journals rotated (143 hourly bins). Next-cycle resume point: 38184.
+
+Frontier advanced: 37445 -> 38328. Registered as issue-133.
