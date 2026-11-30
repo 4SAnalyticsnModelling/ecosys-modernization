@@ -1,0 +1,70 @@
+{
+ "policy": "retain-through-F7-and-reproducibility",
+ "note": "frozen v19 verification deck retained in place at checkpoint 43824 (natural scene-5 end; issue-134 frontier 43826 in scene 6); engine = ship133/a __text 8f1d216fb4f0a43512fb; journals rotate and are not hash-bound; do not delete until F7.",
+ "artifacts": [
+  {
+   "path": ".tmp/cycle121/v19-deck/ecosys_ng",
+   "sha256": "eadf4cb5c99b9f0735ea27b609785727babd1d59c4ec0489e247126a06603eb7"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/restart.manifest",
+   "sha256": "361e5e61e8b041b119209e4aef567bd76416daac9988330e6f0c51a9f2574b0d"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.grid_and_plants.bin",
+   "sha256": "d1c5993f1c76f73d1596d693986090a91ab819253cc448cc5e7f91f280643308"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.landscape_mass_balance.bin",
+   "sha256": "b73503aae3275e420c85fc52ec993216a9cb6d83db3d0364b7ff6595f7f0ad57"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.plant_accounting.bin",
+   "sha256": "0c5d087bc027d763e2a339f47c14b14f7e7895999769f02dafd59ea728b52781"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.plant_canopy.bin",
+   "sha256": "0b6b54077bff9284c304b19a0121fa5071452584265dce0e30b216fd796bbf64"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.plant_development.bin",
+   "sha256": "065cf666a5264f09df63507ca07c7e5e8acf65b54b22093564ce0693d251b6bd"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.plant_metadata.bin",
+   "sha256": "dff9b9029201d0d1117bcc91cc89be4b76e63e4c19e469440c41e7675e3b7db3"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.plant_roots.bin",
+   "sha256": "4a74b028e02019c30e331ad1b58d72c75d79e7f6a1d9fcd7ec1bc3ce5569fc9b"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.soil_biogeochemistry.bin",
+   "sha256": "49fa0f45971da5153c8ce7a785d63c4bb3848b04d87b7a2d30b25f66a2baa5af"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.soil_geometry_and_hydrology.bin",
+   "sha256": "a24c7609ac9f38fdd4758486c45d9693ee99c84a69cdbc4291c01f0547840869"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.soil_organic_matter.bin",
+   "sha256": "1b2e5a27c7403fcc9b3234477ea7db385b75fc474d8eac9f11e7369d17463821"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.solute_gas_and_snow_transport.bin",
+   "sha256": "99dee9f14ef3b376928dbc5b016d29fa2284c93b612d40eec459324d3b32264b"
+  },
+  {
+   "path": "audit/runs/ottawa/cycle16-verify-ship133-20261129/receipt.json",
+   "sha256": "3a3754a97c211fbf6efb620bcb9bff3e7af45ae05a32a88fafb36d54e9f50de9"
+  },
+  {
+   "path": "audit/runs/ottawa/cycle16-verify-ship133-20261129/FRONTIER_RECEIPT_133.txt",
+   "sha256": "e8438efcd12a50848fa0f23e809ff4cea4000bed11f2f9e6979ee151e6628552"
+  },
+  {
+   "path": "audit/runs/ottawa/cycle16-verify-ship133-20261129/stderr.log.gz",
+   "sha256": "45f766c24c56d534c2f8a67c30b54e8009e39d3d6924040c0f4fbd3bd9a0dfb5"
+  }
+ ]
+}
