@@ -2,17 +2,41 @@
   "base_commit": "e2e24ef708a79571b541c50b71415286997ec1e8",
   "cycle": 16,
   "gates": {},
+  "next_target": "issue-134: soil heat Newton/Anderson stagnation at scene-6 entry (2003 doy1 h2, abs 43826, cell=6 defect 2.62e-12 vs tol 2.09e-13 MJ, recovery rejected @64 substeps). Root-cause the freezing-front kink heat-leg stall (H1 kink recovery predicate miss / H2 chronic cell geometry / H3 scene-join time support) with probe receipts; producer-parity fix; resume deck at checkpoint 43824 past 43826.",
   "owned_paths": [
     ".agent/state.md",
     ".agent/cycles/cycle_00016.md",
-    "audit/issues/"
+    "audit/issues/issue-133-nitrogen-mass-balance-day136.md",
+    "audit/issues/issue-134-soil-heat-stagnation-2003-doy1.md",
+    "audit/experiments/cycle16-diagnose-133-20261128/retention-manifest.json",
+    "audit/experiments/cycle16-diagnose-133-20261128/FORENSICS_RECEIPT.md",
+    "ecosys-ng/src/io/checkpoint/bundle_reader.zig",
+    "audit/runs/ottawa/cycle15-p133a-20261128",
+    "audit/runs/ottawa/cycle15-p133b-20261128",
+    "audit/runs/ottawa/cycle15-p133b2-20261128",
+    "audit/runs/ottawa/cycle15-p133c-20261128",
+    "audit/runs/ottawa/cycle15-p133d-20261128",
+    "audit/runs/ottawa/cycle15-p133e-20261129",
+    "audit/runs/ottawa/cycle15-p133f-20261129",
+    "audit/runs/ottawa/cycle15-p133g-20261129",
+    "audit/runs/ottawa/cycle15-p133h-20261129",
+    "audit/runs/ottawa/cycle15-p133i-20261129",
+    "audit/runs/ottawa/cycle15-p133j-20261129",
+    "audit/runs/ottawa/cycle15-p133k-20261129",
+    "audit/runs/ottawa/cycle15-p133l-20261129",
+    "audit/runs/ottawa/cycle15-p133m-20261129",
+    "audit/runs/ottawa/cycle16-verify-ship133-20261129"
   ],
   "record": ".agent/cycles/cycle_00016.md",
+  "retention_manifest": "audit/experiments/cycle16-diagnose-133-20261128/retention-manifest.json",
   "schema_version": 2,
   "scope": [
     ".agent/state.md",
     ".agent/cycles/cycle_00016.md",
-    "audit/issues/"
+    "audit/issues/",
+    "audit/experiments/cycle16-diagnose-133-20261128/",
+    "ecosys-ng/src/io/checkpoint/bundle_reader.zig",
+    "audit/runs/ottawa/"
   ],
   "status": "PLANNING",
   "target": "issue-133: landscape nitrogen mass balance lost at 38328 (first fertilized day after resume, deviation == 13.8 g/m2 f25fr02 event 16-05-2002). Root-cause with receipts (resume-path audit baseline vs fertilizer booking, H1-H3 in issue doc), fix producer-parity without touching audit tolerances; resume lane from checkpoint 38184 through 38328 toward natural scene-5 end 43824"
