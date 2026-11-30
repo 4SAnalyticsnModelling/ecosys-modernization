@@ -1,6 +1,7 @@
 # issue-133 — landscape nitrogen mass balance lost at first fertilized day after resume (2002 day 136)
 
-Status: REGISTERED (cycle 15 close-out; fix scope = cycle 16)
+Status: ACCEPTED (cycle 16, 2026-11-30: ship133 lane crossed 38328 clean and
+published the natural scene-5 end; see Verification lane outcome below)
 Owner: leader. Depends on: D-34 (271a98d) lane passing issue-132 frontier 37445.
 
 ## Boundary receipt
@@ -119,3 +120,17 @@ production change), engines .tmp/cycle161/ship133/{a,b}; frozen v19 deck
 resume 38184; run audit/runs/ottawa/cycle16-verify-ship133-20261129.
 Acceptance: pass 38328 (old fatal, day-136 audit) clean and continue to
 natural scene-5 end 43824 (EXITED 0, day-lines 1826).
+
+## Verification lane outcome — ACCEPTED (2026-11-30)
+- day-136 audit CLEAN: 'daily conservation accepted: day=136 year=2002',
+  nitrogen deviation 2.996e-13 g/m2 (pre-fix fatal deviation +1.38e1).
+- 2002 FULL YEAR published: day-lines cumulative to scene_weather_hours=8760
+  (= abs 43824, natural scene-5 end); every day carries 'daily conservation
+  accepted'; deck checkpoint advanced to 43824 (11 bins + manifest).
+- 438 recovery-accepted hours across the lane exercised the D-35 carry path
+  with zero booking loss and zero mass-balance deviations (the exact load
+  shape that destroyed the booking before: recovery-accepted hour on a
+  fertilized day).
+- The run then EXITED 1 two hours later INSIDE scene 6 (2003 doy 1 hour 2) on
+  an unrelated soil heat stagnation, registered as issue-134 with the boundary
+  receipt in audit/issues/issue-134-soil-heat-stagnation-2003-doy1.md.
