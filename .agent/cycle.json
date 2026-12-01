@@ -1,13 +1,13 @@
 {
-  "base_commit": "37be436650023bc521480b103456f0d8bd8a7ffe",
+  "base_commit": "7e09fb2a8e2c294df8b6ac250a82b84d439429c8",
   "closure": {
-    "at": "2026-12-01T09:34:14.723783+00:00",
-    "summary": "issue-134 ACCEPTED: entry-frozen matric potential (WATSUB PSISM1/PSISV1 parity) in the phase source chain; scene-6 entry fixed point eliminated; deck lane crossed 43826 clean and published 125 2003 day-lines; frontier hour 46847 handed to issue-135"
+    "at": "2026-12-01T22:50:32.697284+00:00",
+    "summary": "issue-135 FIXED (ca4c7d3): WATSUB entry-frozen conductance parity at the water-solver acceptance plateau; root cause receipted (P135a-x, CF400); tests green+sabotage-red; four-way suites rc=0; ship135 aac0a39583bbf1919161; frontier lane crossed 46847 with parity engaged exactly 2x and zero replay/science/conservation failures, publishing 43+ 2003 day-lines, lane live toward 47520."
   },
-  "cycle": 17,
+  "cycle": 18,
   "gates": {
     "G1": {
-      "candidate_digest": "d483648c505cceb4d80b505da1ad08c432cbf82df6848d781318a1895d7bb4fb",
+      "candidate_digest": "dde7f74b429e96216469dfd8abee6f227a908573d8c7950de4aff74770ac5852",
       "dependencies": {
         "contents": {
           ".agent/toolchain.json": "8aa621bd8426191bdc743567fc042a7eb955e56d5b24bee16e0796e96ba84a5c",
@@ -22,13 +22,13 @@
           "ecosys-ng-prod-examples": "969c8c86cf23e92285aede52acaa1f4b5a2227c63e36b4cae792e8070d027495",
           "ecosys-ng/build.zig": "5536db1dd09ab63cc130954ab91e25e8a0621dcb8b6983cc3aba8ea867384ee6",
           "ecosys-ng/build.zig.zon": "de120e893eb72c519aae740fde126090ea9c55f6fb2940feb1e10e9f20522f08",
-          "ecosys-ng/src": "49f0d46a488ffc37a53eba0ed28c83882a0109b1c199532ccf9cb5b4562d2e0c",
+          "ecosys-ng/src": "359a692be61f1ca4d4e3ed8b5f8bd7482e2cf16db22c4c428f6f4de63b723cd6",
           "f77example": "f7ffbbfe7749f8ee0ef1674515c8b82e6c7dfd482fbb3f13320a10994e8ebd18",
           "f77src": "d48ed013697867c6dcfbfba63ca8793568376887728d56e9539d40394aa095ac",
           "validation/rules": "ae2c0458ef215c2e7bd8cdf102a8b860647362113ebdf9fe7e048d7526d2fc18"
         },
         "context": {},
-        "digest": "518679b0b7a1f8d5c385decbdf8bc7cfbf8385df19260a4f90a086a37a5bfcc4",
+        "digest": "a62acde40e0b3b62861aa657d3c9c63b3ae5450744430a1e94ab77468bff0407",
         "justification": "",
         "schema_version": 1,
         "scope": null,
@@ -62,15 +62,15 @@
       },
       "evidence": [
         {
-          "path": "audit/issues/issue-134-soil-heat-stagnation-2003-doy1.md",
-          "sha256": "7396100527408551bfcb0426caa93aa3402a7099a32d83b97756eb444e6bef4f"
+          "path": "audit/issues/issue-135-soil-water-solver-stagnation-frozen-front-2003-doy126.md",
+          "sha256": "19da3a2e8d6ef12f618d174d751e09b673d61bdb05c606c47a8f71a489bfc6b7"
         }
       ],
-      "reason": "root cause closed, probe lanes P134A-F; port-only trial-fed psi defect vs legacy entry-frozen PSISM1/PSISV1",
+      "reason": "root cause receipted (P135S/T/U/V/W/X + CF400): trial-head Kirchhoff pricing has no implicit root at the frozen front; producer freezes conductance at entry",
       "result": "PASS"
     },
     "G2": {
-      "candidate_digest": "d483648c505cceb4d80b505da1ad08c432cbf82df6848d781318a1895d7bb4fb",
+      "candidate_digest": "dde7f74b429e96216469dfd8abee6f227a908573d8c7950de4aff74770ac5852",
       "dependencies": {
         "contents": {
           ".agent/toolchain.json": "8aa621bd8426191bdc743567fc042a7eb955e56d5b24bee16e0796e96ba84a5c",
@@ -85,13 +85,13 @@
           "ecosys-ng-prod-examples": "969c8c86cf23e92285aede52acaa1f4b5a2227c63e36b4cae792e8070d027495",
           "ecosys-ng/build.zig": "5536db1dd09ab63cc130954ab91e25e8a0621dcb8b6983cc3aba8ea867384ee6",
           "ecosys-ng/build.zig.zon": "de120e893eb72c519aae740fde126090ea9c55f6fb2940feb1e10e9f20522f08",
-          "ecosys-ng/src": "49f0d46a488ffc37a53eba0ed28c83882a0109b1c199532ccf9cb5b4562d2e0c",
+          "ecosys-ng/src": "359a692be61f1ca4d4e3ed8b5f8bd7482e2cf16db22c4c428f6f4de63b723cd6",
           "f77example": "f7ffbbfe7749f8ee0ef1674515c8b82e6c7dfd482fbb3f13320a10994e8ebd18",
           "f77src": "d48ed013697867c6dcfbfba63ca8793568376887728d56e9539d40394aa095ac",
           "validation/rules": "ae2c0458ef215c2e7bd8cdf102a8b860647362113ebdf9fe7e048d7526d2fc18"
         },
         "context": {},
-        "digest": "518679b0b7a1f8d5c385decbdf8bc7cfbf8385df19260a4f90a086a37a5bfcc4",
+        "digest": "a62acde40e0b3b62861aa657d3c9c63b3ae5450744430a1e94ab77468bff0407",
         "justification": "",
         "schema_version": 1,
         "scope": null,
@@ -125,15 +125,15 @@
       },
       "evidence": [
         {
-          "path": "audit/runs/ottawa/FORENSICS_RECEIPT_134.md",
-          "sha256": "14d07aa9b20e0444d4323853292084fd93de6f05c0a59169037cf0ca21640c41"
+          "path": "audit/runs/ottawa/FORENSICS_RECEIPT_135.md",
+          "sha256": "76bd6e60651439c665c64b7a6e92942f02274d1c64ed5b5772fe9671960e5453"
         }
       ],
-      "reason": "probe lanes gzipped; escape-closure impossibility receipts",
+      "reason": "24 forensics lanes committed c022ed9 with per-lane decisive numbers",
       "result": "PASS"
     },
     "G3": {
-      "candidate_digest": "d483648c505cceb4d80b505da1ad08c432cbf82df6848d781318a1895d7bb4fb",
+      "candidate_digest": "dde7f74b429e96216469dfd8abee6f227a908573d8c7950de4aff74770ac5852",
       "dependencies": {
         "contents": {
           ".agent/toolchain.json": "8aa621bd8426191bdc743567fc042a7eb955e56d5b24bee16e0796e96ba84a5c",
@@ -148,13 +148,13 @@
           "ecosys-ng-prod-examples": "969c8c86cf23e92285aede52acaa1f4b5a2227c63e36b4cae792e8070d027495",
           "ecosys-ng/build.zig": "5536db1dd09ab63cc130954ab91e25e8a0621dcb8b6983cc3aba8ea867384ee6",
           "ecosys-ng/build.zig.zon": "de120e893eb72c519aae740fde126090ea9c55f6fb2940feb1e10e9f20522f08",
-          "ecosys-ng/src": "49f0d46a488ffc37a53eba0ed28c83882a0109b1c199532ccf9cb5b4562d2e0c",
+          "ecosys-ng/src": "359a692be61f1ca4d4e3ed8b5f8bd7482e2cf16db22c4c428f6f4de63b723cd6",
           "f77example": "f7ffbbfe7749f8ee0ef1674515c8b82e6c7dfd482fbb3f13320a10994e8ebd18",
           "f77src": "d48ed013697867c6dcfbfba63ca8793568376887728d56e9539d40394aa095ac",
           "validation/rules": "ae2c0458ef215c2e7bd8cdf102a8b860647362113ebdf9fe7e048d7526d2fc18"
         },
         "context": {},
-        "digest": "518679b0b7a1f8d5c385decbdf8bc7cfbf8385df19260a4f90a086a37a5bfcc4",
+        "digest": "a62acde40e0b3b62861aa657d3c9c63b3ae5450744430a1e94ab77468bff0407",
         "justification": "",
         "schema_version": 1,
         "scope": null,
@@ -188,15 +188,15 @@
       },
       "evidence": [
         {
-          "path": "ecosys-ng/src/soil/water/phase_solver.zig",
-          "sha256": "cb137429282e32c0577eb72499fa986f27d93c03363797f601d2653839474a5c"
+          "path": "ecosys-ng/src/soil/water/solver_solve.zig",
+          "sha256": "3c6edcf2b3ce92be8e1f1ef18ad61eb82ecc7ebf8bfc4ac82b49a8f575beb531"
         }
       ],
-      "reason": "producer-parity one-expression fix; tolerances/gates/physics untouched",
+      "reason": "ca4c7d3 entry-frozen conductance parity at plateau exit; unchanged gates/tolerances/conservation; null pricing elsewhere",
       "result": "PASS"
     },
     "G4": {
-      "candidate_digest": "d483648c505cceb4d80b505da1ad08c432cbf82df6848d781318a1895d7bb4fb",
+      "candidate_digest": "dde7f74b429e96216469dfd8abee6f227a908573d8c7950de4aff74770ac5852",
       "dependencies": {
         "contents": {
           ".agent/toolchain.json": "8aa621bd8426191bdc743567fc042a7eb955e56d5b24bee16e0796e96ba84a5c",
@@ -211,13 +211,13 @@
           "ecosys-ng-prod-examples": "969c8c86cf23e92285aede52acaa1f4b5a2227c63e36b4cae792e8070d027495",
           "ecosys-ng/build.zig": "5536db1dd09ab63cc130954ab91e25e8a0621dcb8b6983cc3aba8ea867384ee6",
           "ecosys-ng/build.zig.zon": "de120e893eb72c519aae740fde126090ea9c55f6fb2940feb1e10e9f20522f08",
-          "ecosys-ng/src": "49f0d46a488ffc37a53eba0ed28c83882a0109b1c199532ccf9cb5b4562d2e0c",
+          "ecosys-ng/src": "359a692be61f1ca4d4e3ed8b5f8bd7482e2cf16db22c4c428f6f4de63b723cd6",
           "f77example": "f7ffbbfe7749f8ee0ef1674515c8b82e6c7dfd482fbb3f13320a10994e8ebd18",
           "f77src": "d48ed013697867c6dcfbfba63ca8793568376887728d56e9539d40394aa095ac",
           "validation/rules": "ae2c0458ef215c2e7bd8cdf102a8b860647362113ebdf9fe7e048d7526d2fc18"
         },
         "context": {},
-        "digest": "518679b0b7a1f8d5c385decbdf8bc7cfbf8385df19260a4f90a086a37a5bfcc4",
+        "digest": "a62acde40e0b3b62861aa657d3c9c63b3ae5450744430a1e94ab77468bff0407",
         "justification": "",
         "schema_version": 1,
         "scope": null,
@@ -251,15 +251,15 @@
       },
       "evidence": [
         {
-          "path": "ecosys-ng/src/soil/water/phase_solver.zig",
-          "sha256": "cb137429282e32c0577eb72499fa986f27d93c03363797f601d2653839474a5c"
+          "path": "ecosys-ng/src/soil/water/solver_tests.zig",
+          "sha256": "aa076ddebf6d10c3e16c3d8c9d1c1030c0170280ec7acd4917cdaf3718d84a23"
         }
       ],
-      "reason": "discriminating tests green + sabotage-red",
+      "reason": "discriminator green + sabotage red",
       "result": "PASS"
     },
     "G5": {
-      "candidate_digest": "d483648c505cceb4d80b505da1ad08c432cbf82df6848d781318a1895d7bb4fb",
+      "candidate_digest": "dde7f74b429e96216469dfd8abee6f227a908573d8c7950de4aff74770ac5852",
       "dependencies": {
         "contents": {
           ".agent/toolchain.json": "8aa621bd8426191bdc743567fc042a7eb955e56d5b24bee16e0796e96ba84a5c",
@@ -274,13 +274,13 @@
           "ecosys-ng-prod-examples": "969c8c86cf23e92285aede52acaa1f4b5a2227c63e36b4cae792e8070d027495",
           "ecosys-ng/build.zig": "5536db1dd09ab63cc130954ab91e25e8a0621dcb8b6983cc3aba8ea867384ee6",
           "ecosys-ng/build.zig.zon": "de120e893eb72c519aae740fde126090ea9c55f6fb2940feb1e10e9f20522f08",
-          "ecosys-ng/src": "49f0d46a488ffc37a53eba0ed28c83882a0109b1c199532ccf9cb5b4562d2e0c",
+          "ecosys-ng/src": "359a692be61f1ca4d4e3ed8b5f8bd7482e2cf16db22c4c428f6f4de63b723cd6",
           "f77example": "f7ffbbfe7749f8ee0ef1674515c8b82e6c7dfd482fbb3f13320a10994e8ebd18",
           "f77src": "d48ed013697867c6dcfbfba63ca8793568376887728d56e9539d40394aa095ac",
           "validation/rules": "ae2c0458ef215c2e7bd8cdf102a8b860647362113ebdf9fe7e048d7526d2fc18"
         },
         "context": {},
-        "digest": "518679b0b7a1f8d5c385decbdf8bc7cfbf8385df19260a4f90a086a37a5bfcc4",
+        "digest": "a62acde40e0b3b62861aa657d3c9c63b3ae5450744430a1e94ab77468bff0407",
         "justification": "",
         "schema_version": 1,
         "scope": null,
@@ -314,15 +314,15 @@
       },
       "evidence": [
         {
-          "path": "audit/runs/ottawa/cycle17-suites-20261130/RECEIPT.txt",
-          "sha256": "1d16fc3391f7641e5a4062fcf749e5d38c61545fa1324093d976b916e5a44eb1"
+          "path": "audit/runs/ottawa/cycle18-suites-20261201/RECEIPT.txt",
+          "sha256": "1633270468370cc1eb0533ca3e2c90ab63db92a6dccec1727ef1324c7afe9d75"
         }
       ],
-      "reason": "four-way suites rc=0",
+      "reason": "four-way suites rc=0 Zig 0.17.0",
       "result": "PASS"
     },
     "G6": {
-      "candidate_digest": "d483648c505cceb4d80b505da1ad08c432cbf82df6848d781318a1895d7bb4fb",
+      "candidate_digest": "dde7f74b429e96216469dfd8abee6f227a908573d8c7950de4aff74770ac5852",
       "dependencies": {
         "contents": {
           ".agent/toolchain.json": "8aa621bd8426191bdc743567fc042a7eb955e56d5b24bee16e0796e96ba84a5c",
@@ -337,13 +337,13 @@
           "ecosys-ng-prod-examples": "969c8c86cf23e92285aede52acaa1f4b5a2227c63e36b4cae792e8070d027495",
           "ecosys-ng/build.zig": "5536db1dd09ab63cc130954ab91e25e8a0621dcb8b6983cc3aba8ea867384ee6",
           "ecosys-ng/build.zig.zon": "de120e893eb72c519aae740fde126090ea9c55f6fb2940feb1e10e9f20522f08",
-          "ecosys-ng/src": "49f0d46a488ffc37a53eba0ed28c83882a0109b1c199532ccf9cb5b4562d2e0c",
+          "ecosys-ng/src": "359a692be61f1ca4d4e3ed8b5f8bd7482e2cf16db22c4c428f6f4de63b723cd6",
           "f77example": "f7ffbbfe7749f8ee0ef1674515c8b82e6c7dfd482fbb3f13320a10994e8ebd18",
           "f77src": "d48ed013697867c6dcfbfba63ca8793568376887728d56e9539d40394aa095ac",
           "validation/rules": "ae2c0458ef215c2e7bd8cdf102a8b860647362113ebdf9fe7e048d7526d2fc18"
         },
         "context": {},
-        "digest": "518679b0b7a1f8d5c385decbdf8bc7cfbf8385df19260a4f90a086a37a5bfcc4",
+        "digest": "a62acde40e0b3b62861aa657d3c9c63b3ae5450744430a1e94ab77468bff0407",
         "justification": "",
         "schema_version": 1,
         "scope": null,
@@ -377,15 +377,15 @@
       },
       "evidence": [
         {
-          "path": "audit/experiments/cycle17/retention-manifest.json",
-          "sha256": "72afd04b07777c0c05125755960f2d8eb45eb5acd869cb75b45d537065a272f7"
+          "path": "audit/experiments/cycle18/retention-manifest.json",
+          "sha256": "4aa0976de1dd4b2d1da086ee407c491a86743440732adc90c1f6e0c3e15ead04"
         }
       ],
-      "reason": "18 committed artifacts, verified sha256",
+      "reason": "18 artifacts bound (ship135 engine, 47184 checkpoint, suites, receipts)",
       "result": "PASS"
     },
     "G7": {
-      "candidate_digest": "d483648c505cceb4d80b505da1ad08c432cbf82df6848d781318a1895d7bb4fb",
+      "candidate_digest": "dde7f74b429e96216469dfd8abee6f227a908573d8c7950de4aff74770ac5852",
       "dependencies": {
         "contents": {
           ".agent/toolchain.json": "8aa621bd8426191bdc743567fc042a7eb955e56d5b24bee16e0796e96ba84a5c",
@@ -400,13 +400,13 @@
           "ecosys-ng-prod-examples": "969c8c86cf23e92285aede52acaa1f4b5a2227c63e36b4cae792e8070d027495",
           "ecosys-ng/build.zig": "5536db1dd09ab63cc130954ab91e25e8a0621dcb8b6983cc3aba8ea867384ee6",
           "ecosys-ng/build.zig.zon": "de120e893eb72c519aae740fde126090ea9c55f6fb2940feb1e10e9f20522f08",
-          "ecosys-ng/src": "49f0d46a488ffc37a53eba0ed28c83882a0109b1c199532ccf9cb5b4562d2e0c",
+          "ecosys-ng/src": "359a692be61f1ca4d4e3ed8b5f8bd7482e2cf16db22c4c428f6f4de63b723cd6",
           "f77example": "f7ffbbfe7749f8ee0ef1674515c8b82e6c7dfd482fbb3f13320a10994e8ebd18",
           "f77src": "d48ed013697867c6dcfbfba63ca8793568376887728d56e9539d40394aa095ac",
           "validation/rules": "ae2c0458ef215c2e7bd8cdf102a8b860647362113ebdf9fe7e048d7526d2fc18"
         },
         "context": {},
-        "digest": "518679b0b7a1f8d5c385decbdf8bc7cfbf8385df19260a4f90a086a37a5bfcc4",
+        "digest": "a62acde40e0b3b62861aa657d3c9c63b3ae5450744430a1e94ab77468bff0407",
         "justification": "",
         "schema_version": 1,
         "scope": null,
@@ -440,15 +440,15 @@
       },
       "evidence": [
         {
-          "path": "audit/runs/ottawa/cycle17-d36s1smoke4-20261130/FRONTIER_RECEIPT_134.txt",
-          "sha256": "3e9d0c44a60a0ca6904a01e0034200db65f2a31032777c2ec7c699db37653ff3"
+          "path": "audit/runs/ottawa/cycle18-d37v7decide-20261201/FRONTIER_RECEIPT_135.txt",
+          "sha256": "aff48e561caa0421f4b844ffeb0c0cc2d45ac43c9630aba5ba205d35d269e58a"
         }
       ],
-      "reason": "lane crossed 43826 clean, 125 day-lines, frontier 46847 -> issue-135",
+      "reason": "hour 46847 crossed on ship135 identity; parity 2x; zero replay/science/conservation failures",
       "result": "PASS"
     },
     "G9": {
-      "candidate_digest": "d483648c505cceb4d80b505da1ad08c432cbf82df6848d781318a1895d7bb4fb",
+      "candidate_digest": "dde7f74b429e96216469dfd8abee6f227a908573d8c7950de4aff74770ac5852",
       "dependencies": {
         "contents": {
           ".agent/toolchain.json": "8aa621bd8426191bdc743567fc042a7eb955e56d5b24bee16e0796e96ba84a5c",
@@ -463,13 +463,13 @@
           "ecosys-ng-prod-examples": "969c8c86cf23e92285aede52acaa1f4b5a2227c63e36b4cae792e8070d027495",
           "ecosys-ng/build.zig": "5536db1dd09ab63cc130954ab91e25e8a0621dcb8b6983cc3aba8ea867384ee6",
           "ecosys-ng/build.zig.zon": "de120e893eb72c519aae740fde126090ea9c55f6fb2940feb1e10e9f20522f08",
-          "ecosys-ng/src": "49f0d46a488ffc37a53eba0ed28c83882a0109b1c199532ccf9cb5b4562d2e0c",
+          "ecosys-ng/src": "359a692be61f1ca4d4e3ed8b5f8bd7482e2cf16db22c4c428f6f4de63b723cd6",
           "f77example": "f7ffbbfe7749f8ee0ef1674515c8b82e6c7dfd482fbb3f13320a10994e8ebd18",
           "f77src": "d48ed013697867c6dcfbfba63ca8793568376887728d56e9539d40394aa095ac",
           "validation/rules": "ae2c0458ef215c2e7bd8cdf102a8b860647362113ebdf9fe7e048d7526d2fc18"
         },
         "context": {},
-        "digest": "518679b0b7a1f8d5c385decbdf8bc7cfbf8385df19260a4f90a086a37a5bfcc4",
+        "digest": "a62acde40e0b3b62861aa657d3c9c63b3ae5450744430a1e94ab77468bff0407",
         "justification": "",
         "schema_version": 1,
         "scope": null,
@@ -503,37 +503,41 @@
       },
       "evidence": [
         {
-          "path": "audit/runs/ottawa/FORENSICS_RECEIPT_134.md",
-          "sha256": "14d07aa9b20e0444d4323853292084fd93de6f05c0a59169037cf0ca21640c41"
+          "path": "audit/runs/ottawa/FORENSICS_RECEIPT_135.md",
+          "sha256": "76bd6e60651439c665c64b7a6e92942f02274d1c64ed5b5772fe9671960e5453"
         }
       ],
-      "reason": "ship134 __text 5b4ad757e4c6253ee992 a==b != ship133; lane engine identical",
+      "reason": "forensic chain complete from symptom to producer-parity fix",
       "result": "PASS"
     }
   },
-  "next_target": "issue-135: soil WATER solver stagnation 2003 doy 126 h 23 (abs 46847), matrix limiting_cell=1 residual -3.2390154993885978e-9 m3 scaled 42.4, recovery rejected @20 substeps. Root-cause with receipts (H1 hydraulic kink / H2 vapor-exchange trial-head coupling / H3 forcing step), producer-parity fix, lane resume past 46847 toward natural scene-6 end 47520.",
+  "next_action": "v7 WATSUB entry-frozen conductance parity shipped ca4c7d3; frontier 46847 crossed; lane live",
   "owned_paths": [
-    ".agent/state.md",
-    ".agent/cycles/cycle_00017.md",
-    "audit/issues/issue-134-soil-heat-stagnation-2003-doy1.md",
+    "audit/issues/issue-135-soil-water-solver-stagnation-frozen-front-2003-doy126.md",
     "audit/issues/issue-135-soil-water-stagnation-2003-doy126.md",
-    "audit/experiments/cycle17/retention-manifest.json",
-    "audit/runs/ottawa/FORENSICS_RECEIPT_134.md",
-    "ecosys-ng/src/soil/water/phase_solver.zig"
+    "ecosys-ng/src/soil/water/solver_solve.zig",
+    "ecosys-ng/src/soil/water/solver_residual.zig",
+    "ecosys-ng/src/soil/water/solver_newton.zig",
+    "ecosys-ng/src/soil/water/solver_tests.zig",
+    "audit/runs/ottawa/cycle18-suites-20261201/",
+    "audit/runs/ottawa/cycle18-d37v7decide-20261201/",
+    "audit/experiments/cycle18/retention-manifest.json"
   ],
-  "record": ".agent/cycles/cycle_00017.md",
-  "retention_manifest": "audit/experiments/cycle17/retention-manifest.json",
+  "record": ".agent/cycles/cycle_00018.md",
+  "retention_manifest": "audit/experiments/cycle18/retention-manifest.json",
   "schema_version": 2,
   "scope": [
-    ".agent/state.md",
-    ".agent/cycles/cycle_00017.md",
-    "audit/issues/issue-134-soil-heat-stagnation-2003-doy1.md",
-    "audit/issues/issue-135-soil-water-stagnation-2003-doy126.md",
-    "audit/experiments/cycle17/retention-manifest.json",
-    "audit/runs/ottawa/FORENSICS_RECEIPT_134.md",
-    "ecosys-ng/src/soil/water/phase_solver.zig"
+    "audit/issues/issue-135-soil-water-solver-stagnation-frozen-front-2003-doy126.md",
+    "ecosys-ng/src/soil/water/solver_solve.zig",
+    "ecosys-ng/src/soil/water/solver_residual.zig",
+    "ecosys-ng/src/soil/water/solver_newton.zig",
+    "ecosys-ng/src/soil/water/solver_tests.zig",
+    "audit/runs/ottawa/cycle18-suites-20261201/",
+    "audit/runs/ottawa/cycle18-d37v7decide-20261201/FRONTIER_RECEIPT_135.txt",
+    "audit/runs/ottawa/cycle18-d37v7decide-20261201/ACCEPTANCE_stderr_partial.log.gz",
+    "audit/experiments/cycle18/retention-manifest.json"
   ],
   "status": "DECIDED",
   "sync_status": "PENDING",
-  "target": "issue-134: soil heat Newton/Anderson stagnation at scene-6 entry (2003 doy1 h2, abs 43826, cell=6 defect 2.62e-12 vs tol 2.09e-13 MJ = 12.6x, recovery rejected @64 substeps). Root-cause the freezing-front heat-leg stall with probe receipts (H1 kink-recovery predicate miss / H2 chronic cell=6 geometry / H3 scene-join time support); producer-parity fix without touching tolerances or physics; resume deck at checkpoint 43824 past 43826 into scene 6 (2003)."
+  "target": "issue-135: soil WATER solver stagnation 2003 doy 126 h 23 (abs 46847), matrix limiting_cell=1 residual -3.2390154993885978e-9 m3 scaled 42.4 at iteration 14; rung-20 substep 16 failed, recovery rejected. Root-cause with receipts (H1 hydraulic kink / H2 vapor-exchange trial-head coupling / H3 forcing step); producer-parity fix without loosening gates; lane resume past 46847 toward natural scene-6 end 47520."
 }
