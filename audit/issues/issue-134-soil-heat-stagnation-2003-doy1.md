@@ -60,3 +60,67 @@ Lane: audit/runs/ottawa/cycle16-verify-ship133-20261129 (ship133, __text
 ## Evidence map
 audit/runs/ottawa/cycle16-verify-ship133-20261129/{stderr.log,stdout.log,
 receipt.json (EXITED 1),FRONTIER_RECEIPT_133.txt}; deck checkpoint 43824.
+
+## ROOT CAUSE CLOSED + FIX ACCEPTED (2026-11-30, commit 4ea9e8e)
+
+**Trigger (confirmed):** scene 6 binds `weather_grid_2003` -> `gbf97h` replay;
+`gbf02h` last row (31-Dec-2002 h24, TAIR +1.782 C) joins `gbf97h`
+01-Jan-2003 h0-2 = -23.8/-25.1/-25.2 C: a 25.6 K cliff onto a still-warm
+near-freezing profile. No historical campaign ever crossed this join
+(v19 authority ends 2002) - virgin territory, first lane ever.
+
+**Mechanism (receipts P134A-F, lanes cycle17-p134*-20261130):** `residualAt`
+re-derived the matric potential from the Newton TRIAL liquid, feeding VLE and
+matrix freeze/thaw. At the layer-0 van Genuchten dry end (theta 0.148719,
+2.6e-4 above the residual, psi -7.456 MPa) the Clapeyron curve
+Tfrz = -9.0959e4/(psi-333) acquires dTfrz/dliq ~ 3.3e6 K/m3; the enthalpy row
+closes onto that moving curve. The map then holds a TRUE fixed point: rows
+pinned bit-identical at R0 == R2 == +8.153207249964045e-10 m3 across 30+
+iterations (P134D), Anderson acceleration flat 4% worse for every seed
+(P134F), no discrete branch flip (gap +9.93e-4 K constant). Every external
+substep rung (ladder 1..64) reproduces the same point - subdivision cannot
+move a fixed point.
+
+**Legacy:** WATSUB computes PSISM1/PSISV1 ONCE per substep call from the
+entry water content clamped to [THETZ, POROS] (watsub.f:203/:1657-1662/:6359)
+and TFREEZ from PSISV1 (:6399); no updated-state psi exists anywhere in
+f77src (deep-dive 00276fef: PSISV2/PSISV3/PSISV4/PSISW1 do not exist). The
+producer map is Lipschitz; the trial-fed potential is a port-only defect.
+
+**Escape-only alternatives CLOSED by measurement + proof:** one-pass
+entry-psi closure images overshoot the unchanged production re-screen by
+three orders (7.28e-5 vs gate 6.414e-8, lanes cycle17-d36s3smoke/p134g/
+p134ha); structurally, boundFreezeThawWaterEquivalent pins dIce = -dLiquid
+(one DOF) and the capacity-clamped asymmetry floors |R0|+|R2| at 3.87e-7 for
+EVERY psi/T/order/time_fraction choice (deep-dive p138t_table.txt) - no
+closure image can self-screen under production psi semantics at this state.
+Bulk legacy relaxation overshoots the closure residual 1e3x (P134E2).
+
+**Fix (producer parity):** `residualAt` evaluates the source-chain potential
+from the substep-entry (base) matrix water. Trial liquid remains the applied
+donor; trial temperature remains the driver. Accepted hours change only where
+the port previously deviated from the producer (freeze/thaw-active hours);
+quantified known-parity-drift recorded in decisions D-36 (hour 43825
+soil_or_eco carbon 2.4e-4 relative).
+
+**Verification:**
+- Discriminating tests (phase_solver.zig): mechanism invariant at
+  `matrixFreezeThaw` (freezing curve constant across the trial; counterexample
+  shows the trial-fed curve moves >1e-4 K for one stuck shortfall) and the
+  fix-site bound at `residualAt` (enthalpy-row response to one stuck shortfall
+  at a near-Sr dry-end state bounded by 4x the linear donor-cap term;
+  sabotage psi->trial goes RED, fix GREEN).
+- Four-way suites rc=0: /tmp/c17_mod_debug.log, c17_exe_debug.log,
+  c17_mod_rs.log, c17_exe_rs.log.
+- Production identity: ship134 a/b __text 5b4ad757e4c6253ee992 (a == b,
+  differs from ship133 8f1d216f -> production change confirmed).
+- Frozen-deck lane cycle17-d36s1smoke4-20261130 (resume 43824, engine
+  __text-identical to ship134/a): CROSSED the fatal hour 43826 clean,
+  published 125 scene-6 day-lines (2003 doy 1..125), zero replay
+  mismatches, zero conservation failures. The old stall signature is gone.
+
+**FRONTIER (new boundary, new issue):** lane stopped at hour 46847
+(2003 doy 126 h 23) with `SoilWaterSolverStagnated` - the WATER solver, a
+different mechanism (spring 2003), registered as issue-135. issue-134's
+acceptance target (cross 43826 with producer parity, fail-closed behavior
+unchanged elsewhere) is MET; issue-134 = ACCEPTED.
