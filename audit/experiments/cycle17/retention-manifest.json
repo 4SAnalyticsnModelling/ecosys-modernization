@@ -66,8 +66,12 @@
    "sha256": "14d07aa9b20e0444d4323853292084fd93de6f05c0a59169037cf0ca21640c41"
   },
   {
-   "path": "audit/runs/ottawa/cycle17-d36s1smoke4-20261130/stderr.log",
+   "path": "audit/runs/ottawa/cycle17-d36s1smoke4-20261130/ACCEPTANCE_stderr.log",
    "sha256": "7a9beced93b301374b64f103e542c567d8ce9430e56f933981d60aa5f258a24a"
+  },
+  {
+   "path": "audit/runs/ottawa/cycle17-d36s1smoke4-20261130/FRONTIER_RECEIPT_134.txt",
+   "sha256": "3e9d0c44a60a0ca6904a01e0034200db65f2a31032777c2ec7c699db37653ff3"
   }
  ]
 }
