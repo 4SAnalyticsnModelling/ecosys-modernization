@@ -67,6 +67,7 @@ pub fn dualDomainTotalPartitionNewton(
     options: group_types.Options,
     base: []const f64,
     current: []const f64,
+    watsub_linearization: ?[]const f64,
     target: []f64,
     residual: []const f64,
     scratch: []f64,
@@ -113,12 +114,13 @@ pub fn dualDomainTotalPartitionNewton(
     if (total_step <= 1.0e-20) return false;
     @memcpy(probe, current);
     probe[matrix_index] += total_step;
-    group_residual.residualAt(
+    group_residual.residualAtWithConductivityState(
         grid,
         faces,
         properties,
         base,
         probe,
+        watsub_linearization,
         target,
         probe_residual,
         scratch,
@@ -127,12 +129,13 @@ pub fn dualDomainTotalPartitionNewton(
     ) catch return false;
     @memcpy(candidate, current);
     candidate[matrix_index] -= total_step;
-    group_residual.residualAt(
+    group_residual.residualAtWithConductivityState(
         grid,
         faces,
         properties,
         base,
         candidate,
+        watsub_linearization,
         target,
         candidate_residual,
         scratch,
@@ -165,12 +168,13 @@ pub fn dualDomainTotalPartitionNewton(
     @memcpy(probe, current);
     probe[matrix_index] -= partition_step;
     probe[macropore_index] += partition_step;
-    group_residual.residualAt(
+    group_residual.residualAtWithConductivityState(
         grid,
         faces,
         properties,
         base,
         probe,
+        watsub_linearization,
         target,
         probe_residual,
         scratch,
@@ -180,12 +184,13 @@ pub fn dualDomainTotalPartitionNewton(
     @memcpy(candidate, current);
     candidate[matrix_index] += partition_step;
     candidate[macropore_index] -= partition_step;
-    group_residual.residualAt(
+    group_residual.residualAtWithConductivityState(
         grid,
         faces,
         properties,
         base,
         candidate,
+        watsub_linearization,
         target,
         candidate_residual,
         scratch,
@@ -217,12 +222,13 @@ pub fn dualDomainTotalPartitionNewton(
             candidate[macropore_index] >= 0 and
             candidate[macropore_index] <= macropore_capacity)
         {
-            if (group_residual.residualAt(
+            if (group_residual.residualAtWithConductivityState(
                 grid,
                 faces,
                 properties,
                 base,
                 candidate,
+                watsub_linearization,
                 target,
                 candidate_residual,
                 scratch,
@@ -253,6 +259,7 @@ pub fn domainBlockNewton(
     options: group_types.Options,
     base: []const f64,
     current: []const f64,
+    watsub_linearization: ?[]const f64,
     target: []f64,
     residual: []const f64,
     scratch: []f64,
@@ -293,12 +300,13 @@ pub fn domainBlockNewton(
         if (central_step > 1.0e-20) {
             @memcpy(probe, current);
             probe[column] += central_step;
-            group_residual.residualAt(
+            group_residual.residualAtWithConductivityState(
                 grid,
                 faces,
                 properties,
                 base,
                 probe,
+                watsub_linearization,
                 target,
                 probe_residual,
                 scratch,
@@ -307,12 +315,13 @@ pub fn domainBlockNewton(
             ) catch return false;
             @memcpy(candidate, current);
             candidate[column] -= central_step;
-            group_residual.residualAt(
+            group_residual.residualAtWithConductivityState(
                 grid,
                 faces,
                 properties,
                 base,
                 candidate,
+                watsub_linearization,
                 target,
                 candidate_residual,
                 scratch,
@@ -333,12 +342,13 @@ pub fn domainBlockNewton(
             if (@abs(step) <= 1.0e-20) return false;
             @memcpy(probe, current);
             probe[column] += step;
-            group_residual.residualAt(
+            group_residual.residualAtWithConductivityState(
                 grid,
                 faces,
                 properties,
                 base,
                 probe,
+                watsub_linearization,
                 target,
                 probe_residual,
                 scratch,
@@ -373,12 +383,13 @@ pub fn domainBlockNewton(
                 valid = false;
         }
         if (valid) {
-            if (group_residual.residualAt(
+            if (group_residual.residualAtWithConductivityState(
                 grid,
                 faces,
                 properties,
                 base,
                 candidate,
+                watsub_linearization,
                 target,
                 candidate_residual,
                 scratch,
@@ -409,6 +420,7 @@ pub fn spatialDomainCellNewton(
     properties: group_types.Properties,
     base: []const f64,
     current: []f64,
+    watsub_linearization: ?[]const f64,
     target: []f64,
     residual: []f64,
     scratch: []f64,
@@ -525,12 +537,13 @@ pub fn spatialDomainCellNewton(
         if (central_step > 1.0e-20) {
             @memcpy(probe, current);
             probe[column_index] += central_step;
-            group_residual.residualAt(
+            group_residual.residualAtWithConductivityState(
                 grid,
                 faces,
                 properties,
                 base,
                 probe,
+                watsub_linearization,
                 target,
                 probe_residual,
                 scratch,
@@ -539,12 +552,13 @@ pub fn spatialDomainCellNewton(
             ) catch return false;
             @memcpy(candidate, current);
             candidate[column_index] -= central_step;
-            group_residual.residualAt(
+            group_residual.residualAtWithConductivityState(
                 grid,
                 faces,
                 properties,
                 base,
                 candidate,
+                watsub_linearization,
                 target,
                 candidate_residual,
                 scratch,
@@ -565,12 +579,13 @@ pub fn spatialDomainCellNewton(
         if (@abs(step) <= 1.0e-20) return false;
         @memcpy(probe, current);
         probe[column_index] += step;
-        group_residual.residualAt(
+        group_residual.residualAtWithConductivityState(
             grid,
             faces,
             properties,
             base,
             probe,
+            watsub_linearization,
             target,
             probe_residual,
             scratch,
@@ -605,12 +620,13 @@ pub fn spatialDomainCellNewton(
                 valid = false;
         }
         if (valid) {
-            if (group_residual.residualAt(
+            if (group_residual.residualAtWithConductivityState(
                 grid,
                 faces,
                 properties,
                 base,
                 candidate,
+                watsub_linearization,
                 target,
                 candidate_residual,
                 scratch,
@@ -636,6 +652,7 @@ pub fn dualDomainCellNewton(
     properties: group_types.Properties,
     base: []const f64,
     current: []f64,
+    watsub_linearization: ?[]const f64,
     target: []f64,
     residual: []f64,
     scratch: []f64,
@@ -665,12 +682,13 @@ pub fn dualDomainCellNewton(
         if (central_step > 1.0e-20) {
             @memcpy(probe, current);
             probe[column_index] += central_step;
-            group_residual.residualAt(
+            group_residual.residualAtWithConductivityState(
                 grid,
                 faces,
                 properties,
                 base,
                 probe,
+                watsub_linearization,
                 target,
                 probe_residual,
                 scratch,
@@ -679,12 +697,13 @@ pub fn dualDomainCellNewton(
             ) catch return false;
             @memcpy(candidate, current);
             candidate[column_index] -= central_step;
-            group_residual.residualAt(
+            group_residual.residualAtWithConductivityState(
                 grid,
                 faces,
                 properties,
                 base,
                 candidate,
+                watsub_linearization,
                 target,
                 candidate_residual,
                 scratch,
@@ -705,12 +724,13 @@ pub fn dualDomainCellNewton(
         if (@abs(step) <= 1.0e-20) return false;
         @memcpy(probe, current);
         probe[column_index] += step;
-        group_residual.residualAt(
+        group_residual.residualAtWithConductivityState(
             grid,
             faces,
             properties,
             base,
             probe,
+            watsub_linearization,
             target,
             probe_residual,
             scratch,
@@ -745,12 +765,13 @@ pub fn dualDomainCellNewton(
                 valid = false;
         }
         if (valid) {
-            if (group_residual.residualAt(
+            if (group_residual.residualAtWithConductivityState(
                 grid,
                 faces,
                 properties,
                 base,
                 candidate,
+                watsub_linearization,
                 target,
                 candidate_residual,
                 scratch,

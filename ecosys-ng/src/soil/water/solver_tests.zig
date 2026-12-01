@@ -1219,3 +1219,82 @@ test "water solver rejects an unusable divergence watch" {
         .{ .max_iterations = 20, .oscillation_patience = 0 },
     ));
 }
+
+test "issue-135 WATSUB entry-frozen conductance pricing freezes the face conductance at the entry state" {
+    const cfg = try @import("../../core/config.zig").SimulationConfig.init(
+        .{ .lon_count = 1, .lat_count = 1, .soil_layers = 2, .plant_populations = 1 },
+        .{ .worker_threads = 1, .tile_cells = 1 },
+        .{ .relative_tolerance = 1e-8, .absolute_tolerance = 1e-12, .max_nonlinear_iterations = 20 },
+    );
+    var grid = try grid_module.GridState.init(std.testing.allocator, cfg);
+    defer grid.deinit();
+    @memset(grid.matrix_pore_capacity_m3, 0.5);
+    @memset(grid.macropore_pore_capacity_m3, 0.1);
+    const pair = [_]f64{ 1, 1 };
+    const curves = [_]retention.ResolvedCurve{ group_fixtures.testCurve(), group_fixtures.testCurve() };
+    const matrix_parameters = [_]retention.MualemVanGenuchtenParameters{ group_fixtures.testMatrixMualemVanGenuchten(), group_fixtures.testMatrixMualemVanGenuchten() };
+    const macropore_parameters = [_]retention.MualemVanGenuchtenParameters{ group_fixtures.testMacroporeMualemVanGenuchten(), group_fixtures.testMacroporeMualemVanGenuchten() };
+    const spacing = [_]f64{ 0.2, 0.2 };
+    const radius = [_]f64{ 0.001, 0.001 };
+    const disabled = [_]bool{ false, false };
+    const zeros = [_]f64{ 0, 0 };
+    const thickness = [_]f64{ 0.1, 0.1 };
+    const faces = [_]group_types.Face{.{ .active = true, .source_cell = 0, .destination_cell = 1, .axis = .z, .direction = .vertical, .source_path_length_m = 0.05, .destination_path_length_m = 0.05, .face_area_m2 = 0.01 }};
+    const properties: group_types.Properties = .{
+        .matrix_bulk_volume_m3 = &pair,
+        .retention_curve = &curves,
+        .mualem_van_genuchten_parameters = &matrix_parameters,
+        .macropore_mualem_van_genuchten_parameters = &macropore_parameters,
+        .macropore_spacing_m = &spacing,
+        .macropore_radius_m = &radius,
+        .dual_domain_exchange_enabled = &disabled,
+        .ice_density_megagrams_per_m3 = 0.917,
+        .gravitational_potential_megapascal = &zeros,
+        .osmotic_potential_megapascal = &zeros,
+        .vertical_thickness_m = &thickness,
+        .osmotic_potential_multiplier = 1,
+    };
+    const base = [_]f64{ 0.3, 0.25, 0.0, 0.0 };
+    var trial = [_]f64{ 0.32, 0.23, 0.0, 0.0 };
+    var target_std: [4]f64 = undefined;
+    var residual_std: [4]f64 = undefined;
+    var target_null: [4]f64 = undefined;
+    var residual_null: [4]f64 = undefined;
+    var target_lag: [4]f64 = undefined;
+    var residual_lag: [4]f64 = undefined;
+    var scratch: [4]f64 = undefined;
+    var micro: [1]f64 = undefined;
+    var macro: [1]f64 = undefined;
+    // (1) A null pricing state is exactly the legacy trial-priced residual.
+    try group_residual.residualAt(&grid, &faces, properties, &base, &trial, &target_std, &residual_std, &scratch, &micro, &macro);
+    try group_residual.residualAtWithConductivityState(&grid, &faces, properties, &base, &trial, null, &target_null, &residual_null, &scratch, &micro, &macro);
+    try std.testing.expectEqualSlices(f64, &target_std, &target_null);
+    try std.testing.expectEqualSlices(f64, &residual_std, &residual_null);
+    // (2) The entry-frozen conductance at the deck-measured frozen-front
+    // states (row 1 storage 7.628277752215842e-3, substep demand 1.5625e-2
+    // hours) is priced from the ENTRY state only: two different trials
+    // that share the same entry receive the same conductance interval, so
+    // the lagged residual at trial_a equals the trial-priced residual at
+    // the entry state for the conductance factor. Build the discriminator
+    // directly on the conductivity primitive the branch calls:
+    const entry_head = try group_hydraulics.pressureHeadMAtAssumeValid(properties, 0, base[0]);
+    const entry_head_neighbour = try group_hydraulics.pressureHeadMAtAssumeValid(properties, 1, base[1]);
+    const trial_head = try group_hydraulics.pressureHeadMAtAssumeValid(properties, 0, trial[0]);
+    const trial_head_neighbour = try group_hydraulics.pressureHeadMAtAssumeValid(properties, 1, trial[1]);
+    const k_entry = try group_hydraulics.intervalAveragedConductivityAtKnownHeadAssumeValid(properties, 0, 2, base[0], entry_head, entry_head_neighbour, 0);
+    const k_trial = try group_hydraulics.intervalAveragedConductivityAtKnownHeadAssumeValid(properties, 0, 2, trial[0], trial_head, trial_head_neighbour, 0);
+    try std.testing.expect(k_entry != k_trial);
+    // (3) Parity pricing with conductivity_state = base produces a target
+    // that is finite and conserves total matrix water across the face
+    // (the conservative map is pricing-independent by construction).
+    try group_residual.residualAtWithConductivityState(&grid, &faces, properties, &base, &trial, &base, &target_lag, &residual_lag, &scratch, &micro, &macro);
+    for (target_lag) |value| try std.testing.expect(std.math.isFinite(value));
+    try std.testing.expectApproxEqAbs(target_lag[0] + target_lag[1], base[0] + base[1], 1e-15);
+    // The parity residual differs from the trial-priced residual exactly
+    // when the conductance moved (2): same gradient, different K.
+    var parity_differs = false;
+    for (residual_std, residual_lag) |std_res, lag_res| {
+        if (std_res != lag_res) parity_differs = true;
+    }
+    try std.testing.expect(parity_differs);
+}

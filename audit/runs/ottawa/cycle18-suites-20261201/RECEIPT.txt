@@ -1,0 +1,2 @@
+four-way suites for issue-135 fix (WATSUB entry-frozen conductance parity); rc: MOD_RC=0 EXE_RC=0 EXE_RS_RC=0 MODRS_RC=0 (zig build test / test-executable / test-executable -Doptimize=ReleaseSafe / test-module -Doptimize=ReleaseSafe, Zig 0.17.0)
+GREEN+sabotage-red: v7 discriminator test green (GREEN_RC=0); forcing trial pricing (if(false) lagged branch) RED_RC=1

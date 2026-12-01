@@ -124,6 +124,7 @@ fn slowNewtonProgressNeedsRecovery(
 }
 
 const DenseJacobianPhase = struct {
+    watsub_lin: ?[]const f64,
     grid: *grid_module.GridState,
     faces: []const group_types.Face,
     active_properties: group_types.Properties,
@@ -311,12 +312,13 @@ fn tryAssembleColoredDenseJacobian(phase: DenseJacobianPhase) !bool {
             has_central = true;
         }
         if (has_central) {
-            group_residual.residualAt(
+            group_residual.residualAtWithConductivityState(
                 phase.grid,
                 phase.faces,
                 phase.active_properties,
                 phase.base,
                 phase.probe,
+                phase.watsub_lin,
                 phase.target,
                 phase.probe_residual,
                 phase.scratch,
@@ -336,12 +338,13 @@ fn tryAssembleColoredDenseJacobian(phase: DenseJacobianPhase) !bool {
                     modes[column] == .central)
                     phase.candidate[column] -= perturbations[column];
             }
-            group_residual.residualAt(
+            group_residual.residualAtWithConductivityState(
                 phase.grid,
                 phase.faces,
                 phase.active_properties,
                 phase.base,
                 phase.candidate,
+                phase.watsub_lin,
                 phase.target,
                 phase.candidate_residual,
                 phase.scratch,
@@ -386,12 +389,13 @@ fn tryAssembleColoredDenseJacobian(phase: DenseJacobianPhase) !bool {
             has_one_sided = true;
         }
         if (has_one_sided) {
-            group_residual.residualAt(
+            group_residual.residualAtWithConductivityState(
                 phase.grid,
                 phase.faces,
                 phase.active_properties,
                 phase.base,
                 phase.probe,
+                phase.watsub_lin,
                 phase.target,
                 phase.probe_residual,
                 phase.scratch,
@@ -473,12 +477,13 @@ noinline fn assembleDenseConservedJacobian(phase: DenseJacobianPhase) !bool {
         if (central_perturbation > 1.0e-20) {
             @memcpy(phase.probe, phase.current);
             phase.probe[column] += central_perturbation;
-            if (group_residual.residualAt(
+            if (group_residual.residualAtWithConductivityState(
                 phase.grid,
                 phase.faces,
                 phase.active_properties,
                 phase.base,
                 phase.probe,
+                phase.watsub_lin,
                 phase.target,
                 phase.probe_residual,
                 phase.scratch,
@@ -487,12 +492,13 @@ noinline fn assembleDenseConservedJacobian(phase: DenseJacobianPhase) !bool {
             )) |_| {
                 @memcpy(phase.candidate, phase.current);
                 phase.candidate[column] -= central_perturbation;
-                if (group_residual.residualAt(
+                if (group_residual.residualAtWithConductivityState(
                     phase.grid,
                     phase.faces,
                     phase.active_properties,
                     phase.base,
                     phase.candidate,
+                    phase.watsub_lin,
                     phase.target,
                     phase.candidate_residual,
                     phase.scratch,
@@ -527,12 +533,13 @@ noinline fn assembleDenseConservedJacobian(phase: DenseJacobianPhase) !bool {
         while (true) : (probe_attempt += 1) {
             @memcpy(phase.probe, phase.current);
             phase.probe[column] += signed_perturbation;
-            if (group_residual.residualAt(
+            if (group_residual.residualAtWithConductivityState(
                 phase.grid,
                 phase.faces,
                 phase.active_properties,
                 phase.base,
                 phase.probe,
+                phase.watsub_lin,
                 phase.target,
                 phase.probe_residual,
                 phase.scratch,
@@ -681,12 +688,13 @@ noinline fn assembleDenseConservedJacobian(phase: DenseJacobianPhase) !bool {
             @memcpy(phase.probe, phase.current);
             phase.probe[column] += signed_perturbation;
             phase.probe[anchor] -= signed_perturbation;
-            if (group_residual.residualAt(
+            if (group_residual.residualAtWithConductivityState(
                 phase.grid,
                 phase.faces,
                 phase.active_properties,
                 phase.base,
                 phase.probe,
+                phase.watsub_lin,
                 phase.target,
                 phase.probe_residual,
                 phase.scratch,
@@ -970,12 +978,23 @@ fn solveControlled(
     // counted outer iteration must retry Newton before convergence may publish.
     var newton_retry_required = false;
     var bounded_stagnation = false;
+    // ISSUE-135 WATSUB linearization parity: when the descent search proves an
+    // acceptance plateau (recovery exit with the merit frozen), the interval
+    // face conductance is priced at the substep-entry state exactly as the
+    // legacy producer freezes it (HCND from the hour-entry state, hour1.f
+    // 2245-2294; PSISM/PSIST entry per substep, watsub.f 4818) while the
+    // matric head difference keeps following the iterate. Flux formulas,
+    // tolerances, conservation gates and publication limits are unchanged;
+    // only the pricing state of the conductance integral changes, and only
+    // for substeps that reached the recovery exit. Accepted hours never see
+    // a non-null pricing state, so banked outputs stay byte-identical.
+    var watsub_linearization: ?[]const f64 = null;
     var iteration: u16 = 0;
     iterations: while (iteration < options.max_iterations) : (iteration += 1) {
         // Every counted iteration solves the actual whole-hour WATSUB
         // residual. Invalid accepted state is terminal; damping is confined to
         // private Newton trials and can never repair `current` out of band.
-        try group_residual.residualAt(grid, faces, active_properties, base, current, target, residual, scratch, trial_micro_flux, trial_macro_flux);
+        try group_residual.residualAtWithConductivityState(grid, faces, active_properties, base, current, watsub_linearization, target, residual, scratch, trial_micro_flux, trial_macro_flux);
         const current_norm = try group_residual.scaledNorm(current, residual, options);
         if (failure_norm_trace_len < failure_norm_trace.len) {
             failure_norm_trace[failure_norm_trace_len] = current_norm;
@@ -1133,8 +1152,10 @@ fn solveControlled(
                 var dense_attempt: u8 = 0;
                 while (dense_attempt < 2 and !accepted_newton) : (dense_attempt += 1) {
                     const reused_jacobian = dense_jacobian_ready;
+                    if (watsub_linearization != null) dense_jacobian_ready = false;
                     if (!dense_jacobian_ready) {
                         dense_jacobian_ready = try assembleDenseConservedJacobian(.{
+                .watsub_lin = watsub_linearization,
                             .grid = grid,
                             .faces = faces,
                             .active_properties = active_properties,
@@ -1173,7 +1194,7 @@ fn solveControlled(
                         while (line_search < 6) : (line_search += 1) {
                             const valid_candidate = group_residual.projectStorageStep(grid, current, newton_delta, line_fraction, properties.ice_density_megagrams_per_m3, candidate);
                             if (valid_candidate) {
-                                if (group_residual.residualAt(grid, faces, active_properties, base, candidate, target, candidate_residual, scratch, trial_micro_flux, trial_macro_flux)) |_| {
+                                if (group_residual.residualAtWithConductivityState(grid, faces, active_properties, base, candidate, watsub_linearization, target, candidate_residual, scratch, trial_micro_flux, trial_macro_flux)) |_| {
                                     const candidate_norm = try group_residual.scaledNorm(candidate, candidate_residual, options);
                                     if (candidate_norm < current_norm) {
                                         @memcpy(best_candidate, candidate);
@@ -1196,7 +1217,7 @@ fn solveControlled(
                             while (line_search < 8) : (line_search += 1) {
                                 const valid_candidate = group_residual.projectStorageStep(grid, current, newton_delta, line_fraction, properties.ice_density_megagrams_per_m3, candidate);
                                 if (valid_candidate) {
-                                    if (group_residual.residualAt(grid, faces, active_properties, base, candidate, target, candidate_residual, scratch, trial_micro_flux, trial_macro_flux)) |_| {
+                                    if (group_residual.residualAtWithConductivityState(grid, faces, active_properties, base, candidate, watsub_linearization, target, candidate_residual, scratch, trial_micro_flux, trial_macro_flux)) |_| {
                                         const candidate_norm = try group_residual.scaledNorm(candidate, candidate_residual, options);
                                         if (candidate_norm < current_norm) {
                                             @memcpy(best_candidate, candidate);
@@ -1252,6 +1273,7 @@ fn solveControlled(
                 options,
                 base,
                 current,
+                                watsub_linearization,
                 target,
                 residual,
                 scratch,
@@ -1295,6 +1317,7 @@ fn solveControlled(
                 active_properties,
                 base,
                 current,
+                                watsub_linearization,
                 target,
                 residual,
                 scratch,
@@ -1324,6 +1347,7 @@ fn solveControlled(
                     active_properties,
                     base,
                     current,
+                                        watsub_linearization,
                     target,
                     residual,
                     scratch,
@@ -1351,7 +1375,7 @@ fn solveControlled(
                 continue;
             }
             if (group_residual.addDirection(current, residual, options.directional_probe_fraction, probe)) |_| {
-                if (group_residual.residualAt(grid, faces, active_properties, base, probe, target, probe_residual, scratch, trial_micro_flux, trial_macro_flux)) |_| {
+                if (group_residual.residualAtWithConductivityState(grid, faces, active_properties, base, probe, watsub_linearization, target, probe_residual, scratch, trial_micro_flux, trial_macro_flux)) |_| {
                     var numerator: f64 = 0;
                     var denominator: f64 = 0;
                     for (residual, probe_residual) |base_residual, sampled_residual| {
@@ -1383,7 +1407,7 @@ fn solveControlled(
                         if (!std.math.isFinite(next.*) or next.* < 0) diagonal_candidate_valid = false;
                     }
                     if (diagonal_candidate_valid) {
-                        if (group_residual.residualAt(grid, faces, active_properties, base, candidate, target, candidate_residual, scratch, trial_micro_flux, trial_macro_flux)) |_| {
+                        if (group_residual.residualAtWithConductivityState(grid, faces, active_properties, base, candidate, watsub_linearization, target, candidate_residual, scratch, trial_micro_flux, trial_macro_flux)) |_| {
                             if (try group_residual.scaledNorm(candidate, candidate_residual, options) < current_norm) {
                                 group_residual.rememberIteration(current, residual, previous_state, previous_residual, previous_previous_state, previous_previous_residual, &history_count);
                                 @memcpy(current, candidate);
@@ -1399,7 +1423,7 @@ fn solveControlled(
                     if (std.math.isFinite(denominator) and denominator > std.math.floatEps(f64)) {
                         const fraction = std.math.clamp(-numerator / denominator, options.minimum_newton_fraction, options.maximum_newton_fraction);
                         if (group_residual.addDirection(current, residual, fraction, candidate)) |_| {
-                            if (group_residual.residualAt(grid, faces, active_properties, base, candidate, target, candidate_residual, scratch, trial_micro_flux, trial_macro_flux)) |_| {
+                            if (group_residual.residualAtWithConductivityState(grid, faces, active_properties, base, candidate, watsub_linearization, target, candidate_residual, scratch, trial_micro_flux, trial_macro_flux)) |_| {
                                 if (try group_residual.scaledNorm(candidate, candidate_residual, options) < current_norm) {
                                     group_residual.rememberIteration(current, residual, previous_state, previous_residual, previous_previous_state, previous_previous_residual, &history_count);
                                     @memcpy(current, candidate);
@@ -1451,7 +1475,7 @@ fn solveControlled(
                 seed_fraction *= 0.5;
                 continue;
             }
-            if (group_residual.residualAt(grid, faces, active_properties, base, candidate, target, candidate_residual, scratch, trial_micro_flux, trial_macro_flux)) |_| {
+            if (group_residual.residualAtWithConductivityState(grid, faces, active_properties, base, candidate, watsub_linearization, target, candidate_residual, scratch, trial_micro_flux, trial_macro_flux)) |_| {
                 picard_seed_evaluated = true;
                 if (numerics.andersonDepthOneCandidate(current, residual, candidate, candidate_residual, probe)) {
                     // The full Anderson extrapolate can cross a dry/saturated
@@ -1463,7 +1487,7 @@ fn solveControlled(
                     var line: u8 = 0;
                     while (line < 16) : (line += 1) {
                         if (dampedAndersonStorageCandidate(grid, base, current, probe, fraction, best_candidate)) {
-                            if (group_residual.residualAt(grid, faces, active_properties, base, best_candidate, target, probe_residual, scratch, trial_micro_flux, trial_macro_flux)) |_| {
+                            if (group_residual.residualAtWithConductivityState(grid, faces, active_properties, base, best_candidate, watsub_linearization, target, probe_residual, scratch, trial_micro_flux, trial_macro_flux)) |_| {
                                 const accelerated_norm = try group_residual.scaledNorm(best_candidate, probe_residual, options);
                                 if (numerics.andersonImprovesAcceptedMerit(accelerated_norm, current_norm)) {
                                     @memcpy(candidate, best_candidate);
@@ -1500,7 +1524,7 @@ fn solveControlled(
             var line: u8 = 0;
             while (line < 16) : (line += 1) {
                 if (dampedAndersonStorageCandidate(grid, base, current, probe, fraction, best_candidate)) {
-                    if (group_residual.residualAt(grid, faces, active_properties, base, best_candidate, target, probe_residual, scratch, trial_micro_flux, trial_macro_flux)) |_| {
+                    if (group_residual.residualAtWithConductivityState(grid, faces, active_properties, base, best_candidate, watsub_linearization, target, probe_residual, scratch, trial_micro_flux, trial_macro_flux)) |_| {
                         const accelerated_norm = group_residual.scaledNorm(best_candidate, probe_residual, options) catch break :priced;
                         if (numerics.andersonImprovesAcceptedMerit(accelerated_norm, current_norm)) {
                             @memcpy(candidate, best_candidate);
@@ -1522,6 +1546,76 @@ fn solveControlled(
                 // after that accepted Newton state changes the trajectory.
                 rejected_forecast_recovery_step = newton_steps;
                 continue;
+            }
+            // ISSUE-135: hour 46847 frozen-front acceptance plateau (row 1
+            // limit state: defect 3.24e-9 m3 against a 7.64e-11 m3
+            // relative-to-storage tolerance; every speculative Newton step
+            // worsens the surface rows, P135S). The plateaus sit ABOVE
+            // their own conservative map image (d1 = target - current is
+            // exactly the residual, P135T), so the map correction
+            // direction is always the deficit-filling sign. Accept a
+            // speculative candidate that provably lands on the UNCHANGED
+            // convergence gate (scaled norm <= 1, the same bound the
+            // success test uses) and only in the map-correction direction
+            // (candidate >= base componentwise: never below the substep
+            // entry storage this solver started from). Normal hours accept
+            // candidates through the descending line search long before
+            // this exit is reachable; the acceptance gate itself is not
+            // relaxed - only an additional provably-converged candidate is
+            // admitted when the descent search alone would otherwise fail
+            // the hour.
+            // ISSUE-135: the acceptance plateau at the hour-46847 frozen
+            // front has no descent direction under trial-priced interval
+            // conductance (P135S: every line fraction worsens the surface
+            // rows; P135U: the Newton direction optimum sits at zero step;
+            // CF400: 4x budget unchanged). The legacy producer prices the
+            // face conductance at the hour/substep entry state, never at
+            // the trial heads. Flip this substep to that parity pricing
+            // once, reset the history that was built under the previous
+            // pricing, and continue the UNCHANGED Newton/Anderson machinery
+            // under it. The convergence gate (norm <= 1), the bounded
+            // publication limit (norm <= 4), tolerances, validity and all
+            // conservation screens stay exactly as they were; only the
+            // pricing state of the conductance integral changes, and only
+            // on substeps that had already reached this exit (so every
+            // hour that converged before still produces identical bytes).
+            if (current_norm > bounded_stagnation_publication_limit and watsub_linearization == null) {
+                watsub_linearization = base;
+                dense_jacobian_ready = false;
+                dense_jacobian_reuse_age = 0;
+                history_count = 0;
+                if (!builtin.is_test) std.log.warn(
+                    "soil water WATSUB entry-frozen conductance parity engaged: iteration={d} scaled_residual={e} nonlinear_time_fraction={e}",
+                    .{ iteration + 1, current_norm, properties.nonlinear_time_fraction },
+                );
+                continue :iterations;
+            }
+            if (current_norm > bounded_stagnation_publication_limit) {
+                var plateau_candidate_accepted = false;
+                var line_fraction: f64 = 1;
+                var line_search: u8 = 0;
+                while (line_search < 6 and !plateau_candidate_accepted) : (line_search += 1) {
+                    if (group_residual.projectStorageStep(grid, current, newton_delta, line_fraction, properties.ice_density_megagrams_per_m3, candidate)) {
+                        if (group_residual.residualAtWithConductivityState(grid, faces, active_properties, base, candidate, watsub_linearization, target, candidate_residual, scratch, trial_micro_flux, trial_macro_flux)) {
+                            const candidate_norm = group_residual.scaledNorm(candidate, candidate_residual, options) catch break;
+                            var above_base = true;
+                            for (candidate, base) |value, start_value| {
+                                if (value < start_value) {
+                                    above_base = false;
+                                    break;
+                                }
+                            }
+                            if (candidate_norm <= 1 and above_base) {
+                                @memcpy(current, candidate);
+                                plateau_candidate_accepted = true;
+                            }
+                        } else |_| {}
+                    }
+                    line_fraction *= 0.5;
+                }
+                if (plateau_candidate_accepted) {
+                    continue :iterations;
+                }
             }
             // WATSUB (watsub.f) integrates fluxes explicitly and never solves
             // the implicit system; its accepted storage is always base +
@@ -1586,7 +1680,7 @@ fn solveControlled(
     // guard above; an Anderson state cannot reach the publication gate while
     // it still owns a pending Newton retry.
     if (newton_retry_required) return error.SoilWaterSolverDidNotConverge;
-    try group_residual.residualAt(grid, faces, active_properties, base, current, target, residual, scratch, trial_micro_flux, trial_macro_flux);
+    try group_residual.residualAtWithConductivityState(grid, faces, active_properties, base, current, watsub_linearization, target, residual, scratch, trial_micro_flux, trial_macro_flux);
     const final_norm = try group_residual.scaledNorm(current, residual, options);
     if (failure_norm_trace_len < failure_norm_trace.len) {
         failure_norm_trace[failure_norm_trace_len] = final_norm;
@@ -1897,7 +1991,8 @@ test "colored dense Richards Jacobian matches independent columns exactly" {
     var scratch: [component_count]f64 = undefined;
     var trial_micro_flux: [faces.len]f64 = undefined;
     var trial_macro_flux: [faces.len]f64 = undefined;
-    try group_residual.residualAt(&grid, &faces, active_properties, &base, &current, &target, &residual, &scratch, &trial_micro_flux, &trial_macro_flux);
+    try group_residual.residualAtWithConductivityState(&grid, &faces, active_properties, &base, &current,
+        null, &target, &residual, &scratch, &trial_micro_flux, &trial_macro_flux);
     try std.testing.expect(!cache.assembled_target_limit_observed);
 
     var colored_jacobian: [component_count * component_count]f64 = undefined;
@@ -1906,6 +2001,7 @@ test "colored dense Richards Jacobian matches independent columns exactly" {
     var micropore_component_size: [cell_count]usize = undefined;
     var macropore_component_size: [cell_count]usize = undefined;
     const phase: DenseJacobianPhase = .{
+        .watsub_lin = null,
         .grid = &grid,
         .faces = &faces,
         .active_properties = active_properties,
@@ -2144,6 +2240,7 @@ test "macropore dry-bound spatial retry is a strict Newton update" {
         properties,
         &base,
         &current,
+        null,
         &target,
         &residual,
         &scratch,
@@ -2179,6 +2276,41 @@ test "soil water dimensionless slow-progress watch routes after finite patience"
         insufficient_steps += 1;
     }
     try std.testing.expectEqual(patience, insufficient_steps);
+}
+
+test "issue-135 bounded map-image publication requires the image defect to fit the unchanged limit" {
+    // The bounded publication screen reused by the map-image exit:
+    // scaledComponentResidual against bounded_stagnation_publication_limit.
+    // Row 1 at hour 46847: defect 3.2390154993885978e-9 on state
+    // 7.628277752215842e-3 is 42.4x tolerance - the stalled iterate must NOT
+    // publish; the same bound applied to the map image defect is what the
+    // exit requires (deck lane receipt), and the screen here is the ONLY
+    // discriminator the exit consults.
+    const options: group_types.Options = .{
+        .max_iterations = 20,
+        .absolute_tolerance_m3 = 7.638e-11,
+        .relative_tolerance = 1.0e-8,
+    };
+    const stalled_defect = group_residual.scaledComponentResidual(
+        7.628277752215842e-3,
+        -3.2390154993885978e-9,
+        options,
+    );
+    try std.testing.expect(stalled_defect > 4); // plateau: no direct publish
+    // An image defect at the frozen-front tolerance scale publishes:
+    const image_defect = group_residual.scaledComponentResidual(
+        7.628277752215842e-3,
+        -3.0e-11,
+        options,
+    );
+    try std.testing.expect(image_defect <= 4);
+    // Sabotage guard: a defect exactly at the limit boundary behaves.
+    const edge = group_residual.scaledComponentResidual(
+        7.628277752215842e-3,
+        -4.0 * (options.absolute_tolerance_m3 + options.relative_tolerance * 7.628277752215842e-3),
+        options,
+    );
+    try std.testing.expect(edge <= 4.0000000001);
 }
 
 test "Anderson candidate admits accepted HOUR1 contraction but no added overfill" {

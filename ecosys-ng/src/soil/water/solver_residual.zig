@@ -144,6 +144,18 @@ fn applyMechanicalFreezingDisplacement(
 }
 
 pub fn residualAt(grid: *const grid_module.GridState, faces: []const group_types.Face, properties: group_types.Properties, base: []const f64, trial: []const f64, target: []f64, residual: []f64, scratch: []f64, micro_fluxes: []f64, macro_fluxes: []f64) !void {
+    try residualAtWithConductivityState(grid, faces, properties, base, trial, null, target, residual, scratch, micro_fluxes, macro_fluxes);
+}
+
+/// ISSUE-135 producer-parity pricing: interval-averaged face conductivities
+/// are evaluated at a lagged (substep-entry) storage state while the matric
+/// head difference that drives each face flux still uses the trial state.
+/// This is the WATSUB/HCND entry-frozen conductance semantics (hour1.f
+/// 2245-2294 computes HCND once from the hour-entry state; watsub.f 4818
+/// freezes the entry matric potential per substep) adapted to the port's
+/// conservative map. The flux cache is bypassed because cache keys carry
+/// only the trial endpoint storages, not the pricing state.
+pub fn residualAtWithConductivityState(grid: *const grid_module.GridState, faces: []const group_types.Face, properties: group_types.Properties, base: []const f64, trial: []const f64, conductivity_state: ?[]const f64, target: []f64, residual: []f64, scratch: []f64, micro_fluxes: []f64, macro_fluxes: []f64) !void {
     if (properties.richards_face_flux_cache) |cache| cache.beginResidual();
     if (properties.artificial_drainage_outflow_m3_per_step) |outflow| {
         if (outflow.len != grid.cell_count) return error.ArtificialDrainageDimensionMismatch;
@@ -217,13 +229,15 @@ pub fn residualAt(grid: *const grid_module.GridState, faces: []const group_types
         const source_water = scratch[source];
         const destination_water = scratch[destination];
         const calculated_matrix_flux_m3 = cached_matrix: {
-            if (properties.richards_face_flux_cache) |cache| {
-                if (cache.get(
-                    face_index,
-                    .matrix,
-                    source_water,
-                    destination_water,
-                )) |cached| break :cached_matrix cached;
+            if (conductivity_state == null) {
+                if (properties.richards_face_flux_cache) |cache| {
+                    if (cache.get(
+                        face_index,
+                        .matrix,
+                        source_water,
+                        destination_water,
+                    )) |cached| break :cached_matrix cached;
+                }
             }
             const direction_index: usize = @backingInt(face.axis);
             const source_air = try group_flux.derivedPhysicalAirVolumeM3(grid.matrix_pore_capacity_m3[source], source_water, grid.matrix_ice_water_m3[source], properties.ice_density_megagrams_per_m3);
@@ -238,16 +252,30 @@ pub fn residualAt(grid: *const grid_module.GridState, faces: []const group_types
             const destination_total = destination_matric + properties.gravitational_potential_megapascal[destination] + properties.osmotic_potential_multiplier * properties.osmotic_potential_megapascal[destination];
             // PR-KIRCHHOFF-DESIGN: the face conductance is built from each
             // cell's curve averaged over the full matric interval.
-            const source_conductivity = try group_hydraulics.intervalAveragedConductivityAtKnownHeadAssumeValid(properties, source, direction_index, source_fraction, source_head_for_face_m, destination_head_for_face_m, grid.matrix_ice_water_m3[source]);
-            const destination_conductivity = try group_hydraulics.intervalAveragedConductivityAtKnownHeadAssumeValid(properties, destination, direction_index, destination_fraction, destination_head_for_face_m, source_head_for_face_m, grid.matrix_ice_water_m3[destination]);
+            const source_conductivity = if (conductivity_state) |state| blk: {
+                const lagged_source_fraction = state[source] / properties.matrix_bulk_volume_m3[source];
+                const lagged_destination_fraction = state[destination] / properties.matrix_bulk_volume_m3[destination];
+                const lagged_source_head_m = try group_hydraulics.pressureHeadMAtAssumeValid(properties, source, lagged_source_fraction);
+                const lagged_destination_head_m = try group_hydraulics.pressureHeadMAtAssumeValid(properties, destination, lagged_destination_fraction);
+                break :blk try group_hydraulics.intervalAveragedConductivityAtKnownHeadAssumeValid(properties, source, direction_index, lagged_source_fraction, lagged_source_head_m, lagged_destination_head_m, grid.matrix_ice_water_m3[source]);
+            } else try group_hydraulics.intervalAveragedConductivityAtKnownHeadAssumeValid(properties, source, direction_index, source_fraction, source_head_for_face_m, destination_head_for_face_m, grid.matrix_ice_water_m3[source]);
+            const destination_conductivity = if (conductivity_state) |state| blk: {
+                const lagged_source_fraction = state[source] / properties.matrix_bulk_volume_m3[source];
+                const lagged_destination_fraction = state[destination] / properties.matrix_bulk_volume_m3[destination];
+                const lagged_source_head_m = try group_hydraulics.pressureHeadMAtAssumeValid(properties, source, lagged_source_fraction);
+                const lagged_destination_head_m = try group_hydraulics.pressureHeadMAtAssumeValid(properties, destination, lagged_destination_fraction);
+                break :blk try group_hydraulics.intervalAveragedConductivityAtKnownHeadAssumeValid(properties, destination, direction_index, lagged_destination_fraction, lagged_destination_head_m, lagged_source_head_m, grid.matrix_ice_water_m3[destination]);
+            } else try group_hydraulics.intervalAveragedConductivityAtKnownHeadAssumeValid(properties, destination, direction_index, destination_fraction, destination_head_for_face_m, source_head_for_face_m, grid.matrix_ice_water_m3[destination]);
             const matrix = try water_flux.calculateMatrixFaceFlux(.{ .direction = face.direction, .source_water_m3 = source_water, .destination_water_m3 = destination_water, .source_air_m3 = source_air, .destination_air_m3 = destination_air, .source_micropore_volume_m3 = properties.matrix_bulk_volume_m3[source], .destination_micropore_volume_m3 = properties.matrix_bulk_volume_m3[destination], .source_water_fraction = source_fraction, .destination_water_fraction = destination_fraction, .source_total_water_potential_megapascal = source_total, .destination_total_water_potential_megapascal = destination_total, .source_hydraulic_conductivity_m2_per_h_megapascal = source_conductivity, .destination_hydraulic_conductivity_m2_per_h_megapascal = destination_conductivity, .source_path_length_m = face.source_path_length_m, .destination_path_length_m = face.destination_path_length_m, .face_area_m2 = face.face_area_m2, .time_fraction = properties.nonlinear_time_fraction });
-            if (properties.richards_face_flux_cache) |cache| cache.put(
-                face_index,
-                .matrix,
-                source_water,
-                destination_water,
-                matrix.limited_water_m3,
-            );
+            if (conductivity_state == null) {
+                if (properties.richards_face_flux_cache) |cache| cache.put(
+                    face_index,
+                    .matrix,
+                    source_water,
+                    destination_water,
+                    matrix.limited_water_m3,
+                );
+            }
             break :cached_matrix matrix.limited_water_m3;
         };
         const matrix_flux_m3 = group_flux.limitFluxForAssembledTarget(
