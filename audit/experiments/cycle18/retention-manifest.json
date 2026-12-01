@@ -1,0 +1,77 @@
+{
+  "policy": "retain-through-F7-and-reproducibility",
+  "artifacts": [
+    {
+      "path": ".tmp/cycle181/ship135/a/ecosys_ng",
+      "sha256": "30f4f7b9df58a467f48377a8afeeba0461952e7118b84e5bc4947493f6ab7031"
+    },
+    {
+      "path": ".tmp/cycle121/v19-deck/restart.manifest",
+      "sha256": "2f0111bb03262dba1dea47e6cb98b710ba048466c99b10176adb89f81cfd6302"
+    },
+    {
+      "path": ".tmp/cycle121/v19-deck/47184.grid_and_plants.bin",
+      "sha256": "03476b1f675166238ef063f9f0a33e40bbfc57b9e276c51bb6e3266455cb6684"
+    },
+    {
+      "path": ".tmp/cycle121/v19-deck/47184.landscape_mass_balance.bin",
+      "sha256": "ffbd11521fad711cc877965a3ae34c180b1c73455340f811ba56c381cd2a9273"
+    },
+    {
+      "path": ".tmp/cycle121/v19-deck/47184.plant_accounting.bin",
+      "sha256": "eb1391aa92504796e0504aa4b516060c084a972df131afab6e89b87d63968f25"
+    },
+    {
+      "path": ".tmp/cycle121/v19-deck/47184.plant_canopy.bin",
+      "sha256": "0ba84edeb775b2ed15bfd7a1b0cf6ad14ad29f9b8fac07787fdd57a781c0a7ff"
+    },
+    {
+      "path": ".tmp/cycle121/v19-deck/47184.plant_development.bin",
+      "sha256": "5650dbda7a2fb38d74f805ad6576c84b96cfb5b93ba1e276984c5c3b30879aed"
+    },
+    {
+      "path": ".tmp/cycle121/v19-deck/47184.plant_metadata.bin",
+      "sha256": "441fffbcd29bbbc24447b77eed1ecfd4a7a8e1c5db29847f1e133fbcacc430f5"
+    },
+    {
+      "path": ".tmp/cycle121/v19-deck/47184.plant_roots.bin",
+      "sha256": "33572b5faa89546322bbffd47640032ef023c856ec77467ad4c5dc7949443f84"
+    },
+    {
+      "path": ".tmp/cycle121/v19-deck/47184.soil_biogeochemistry.bin",
+      "sha256": "5c5fa886d3bc4a94a96fb9b506931cb4e009f6964dee2c2ff9d26dd1cc0f755a"
+    },
+    {
+      "path": ".tmp/cycle121/v19-deck/47184.soil_geometry_and_hydrology.bin",
+      "sha256": "93d5c04483a2f6d7590eefbe540b10ab3834e45744d71364b9fe703579aa2470"
+    },
+    {
+      "path": ".tmp/cycle121/v19-deck/47184.soil_organic_matter.bin",
+      "sha256": "ac7090788666976257e4372fdab9ea93dbf6c37677313a1394c4afc0bef99916"
+    },
+    {
+      "path": ".tmp/cycle121/v19-deck/47184.solute_gas_and_snow_transport.bin",
+      "sha256": "ccb91112a32024d5e2fa794ccedab553ae7189a1a6a50765660e687b3b548d26"
+    },
+    {
+      "path": "audit/issues/issue-135-soil-water-solver-stagnation-frozen-front-2003-doy126.md",
+      "sha256": "19da3a2e8d6ef12f618d174d751e09b673d61bdb05c606c47a8f71a489bfc6b7"
+    },
+    {
+      "path": "audit/runs/ottawa/cycle18-d37v7decide-20261201/FRONTIER_RECEIPT_135.txt",
+      "sha256": "aff48e561caa0421f4b844ffeb0c0cc2d45ac43c9630aba5ba205d35d269e58a"
+    },
+    {
+      "path": "audit/runs/ottawa/cycle18-d37v7decide-20261201/ACCEPTANCE_stderr_partial.log.gz",
+      "sha256": "e7e81293c82792b6f5de7b3e85860444641034fa82f35b93b42a4c42ffdb38ae"
+    },
+    {
+      "path": "audit/runs/ottawa/cycle18-suites-20261201/RECEIPT.txt",
+      "sha256": "1633270468370cc1eb0533ca3e2c90ab63db92a6dccec1727ef1324c7afe9d75"
+    },
+    {
+      "path": "audit/runs/ottawa/cycle18-d37v7decide-20261201/receipt.json",
+      "sha256": "053f607fb8409a94e71972e293ce3e8698ec5fc2d0d59066f49a3e818c64a535"
+    }
+  ]
+}
