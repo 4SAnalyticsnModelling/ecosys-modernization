@@ -1,0 +1,13 @@
+FRONTIER RECEIPT 135 — hour 46847 crossed (2026-12-01, cycle 18)
+engine: deck engine __text sha256 aac0a39583bbf1919161 == ship135 a/b identity (!= ship134 5b4ad757e4c6253ee992)
+deck: .tmp/cycle121/v19-deck resume 46704; replay journals 46704..46846 all matched
+  => zero OutputReplayRecordMismatch: every hour accepted before 46847 is byte-identical under the fix commit ca4c7d3.
+crossing: hour 46847 (2003 doy126 h23, old fatal) — WATSUB entry-frozen conductance parity engaged exactly
+  2 times (substeps tf=5e-2 iter22 and tf=1.5625e-2 iter14, the two stalled substeps only);
+  first 20-substep retry rejected (parity plateau at 63.3x on a shifted state), bounded fixed external
+  hour recovery accepted at 20 substeps; hour published; day-lines continue unbroken (lane days 43 published since resume, through 2003 doy 159)..
+post-frontier health: hourly science failed = 0; conservation rejects = 0; replay mismatches = 0;
+  parity engagements total = 2 (no other hour in the whole 2003 leg reached the exit);
+  implausible surface conductive flux family 709/day vs ship133 spring baseline 672/day (documented
+  doctrine-exclusion family, same class and density).
+lane stays alive toward natural scene-6 end 47520 (2003 doy365); any new boundary opens issue-136.
