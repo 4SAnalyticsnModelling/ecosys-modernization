@@ -2034,7 +2034,17 @@ fn residualAt(grid: *const grid_module.GridState, properties: Properties, base: 
         const macro_water = 3 * cells + cell;
         const macro_ice = 4 * cells + cell;
         const temperature = 5 * cells + cell;
-        const matrix_water_fraction = scratch[matrix_water] / properties.matrix_bulk_volume_m3[cell];
+        // issue-134 producer parity: WATSUB freezes the matric potential at
+        // the substep-entry water content (PSISM1 from entry THETW1 clamped
+        // to [THETZ, POROS], watsub.f:203/:1657-1662/:6359) for the vapor and
+        // freeze/thaw source chain. Re-deriving it from the Newton trial
+        // liquid couples the Clapeyron freezing temperature to the trial with
+        // dTfrz/dliq ~ 3e6 K/m3 at the van Genuchten dry-end residual, which
+        // creates a fixed point the iteration (and every external substep
+        // rung) cannot leave; the entry value is what the legacy single pass
+        // evaluates and keeps the map Lipschitz. The trial liquid remains the
+        // applied donor exactly as WATSUB applies WFLVM/WFLVT to VOLW1.
+        const matrix_water_fraction = base[matrix_water] / properties.matrix_bulk_volume_m3[cell];
         const matrix_parameters = properties.mualem_van_genuchten_parameters[cell];
         const matric_plus_osmotic_potential_megapascal =
             try matrix_parameters.pressureHeadAtWaterContent(std.math.clamp(
@@ -5432,4 +5442,175 @@ test "issue-125e bounded publication restores the producing-chain water ledger" 
         .macropore_ice_water_equivalent_m3 = &producing_macro_ice,
     }, kept, properties, 1);
     try std.testing.expectEqual(@as(f64, 3.0e-9), kept_matrix_liquid[0]);
+}
+
+test "issue-134 residualAt enthalpy row stays linear in the trial liquid at the dry end" {
+    // The stuck hour's coupling, measured through residualAt itself (the
+    // fix site): two trials one stuck shortfall 8.153207249964045e-10 m3
+    // apart at a dry-end freezing state with pore air headroom. Producer
+    // parity prices the latent exchange on the ENTRY freezing curve, so the
+    // enthalpy row responds only through the linear donor-cap term
+    // (~333 MJ/m3 x shortfall x time_fraction). Re-deriving the potential
+    // from the trial liquid additionally moves the Clapeyron curve by
+    // dTfrz/dliq ~ 3.3e6 K/m3 (dry-end Se ~ 1e-3), which the heat capacity
+    // reports as >1e-4 MJ - six orders above the cap term. This is the
+    // amplification that pinned the enthalpy row of layer 0 at abs hour
+    // 43826 (P134C limiting block: temperature residual dominating while the
+    // water rows sat at the 8.15e-10 fixed point).
+    const cfg = try @import("../../core/config.zig").SimulationConfig.init(.{ .lon_count = 1, .lat_count = 1, .soil_layers = 1, .plant_populations = 1 }, .{ .worker_threads = 1, .tile_cells = 1 }, .{ .relative_tolerance = 1e-8, .absolute_tolerance = 1e-11, .max_nonlinear_iterations = 20 });
+    var grid = try grid_module.GridState.init(std.testing.allocator, cfg);
+    defer grid.deinit();
+    var properties = testProperties();
+    var matrix = [_]retention.MualemVanGenuchtenParameters{.{
+        .residual_water_content_m3_per_m3 = 0.1484597078610197,
+        .saturated_water_content_m3_per_m3 = 0.6102195818378569,
+        .alpha_per_m = 3.841749994238917,
+        .n = 1.8945606880751016,
+        .saturated_hydraulic_conductivity_m_per_h = 1.6e-6,
+    }};
+    properties.mualem_van_genuchten_parameters = &matrix;
+    var bulk = [_]f64{1.0308800744398336e-2};
+    properties.matrix_bulk_volume_m3 = &bulk;
+    var osmotic = [_]f64{-2.2160604043940033e-3};
+    properties.osmotic_potential_megapascal = &osmotic;
+    grid.matrix_pore_capacity_m3[0] = 6.413714e-3;
+    grid.macropore_pore_capacity_m3[0] = 1.2308714274437144e-4;
+
+    // Dry-end state (Se ~ 1e-3 above the residual -> |dTfrz/dliq| > 1e6
+    // K/m3) with the freezing curve ~0.3 K above the temperature and 4e-4
+    // m3 of pore air so the map's own freeze source stays inside the rigid
+    // pore.
+    const entry_liquid_m3: f64 = 1.534e-3;
+    const entry_ice_water_equivalent_m3: f64 = 4.0e-3;
+    const entry_temperature_k: f64 = 264.2;
+    grid.matrix_liquid_water_m3[0] = entry_liquid_m3;
+    grid.matrix_ice_water_m3[0] = entry_ice_water_equivalent_m3;
+    grid.soil_temperature_k[0] = entry_temperature_k;
+    grid.macropore_liquid_water_m3[0] = 0;
+    grid.macropore_ice_water_m3[0] = 0;
+
+    const cells = grid.layer_count;
+    const base = try std.testing.allocator.alloc(f64, 6 * cells);
+    defer std.testing.allocator.free(base);
+    base[0] = entry_liquid_m3;
+    base[cells + 0] = 0;
+    base[2 * cells + 0] = entry_ice_water_equivalent_m3;
+    base[3 * cells + 0] = 0;
+    base[4 * cells + 0] = 0;
+    base[5 * cells + 0] = entry_temperature_k;
+
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const shortfall_m3: f64 = 8.153207249964045e-10;
+    var enthalpy_rows: [2]f64 = undefined;
+    for (0..2) |variant| {
+        const a = arena.allocator();
+        const trial = try a.alloc(f64, 6 * cells);
+        @memcpy(trial, base);
+        if (variant == 1) trial[0] = entry_liquid_m3 - shortfall_m3;
+        const target = try a.alloc(f64, 6 * cells);
+        const residual = try a.alloc(f64, 6 * cells);
+        const scratch = try a.alloc(f64, 6 * cells);
+        const latent = try a.alloc(f64, cells);
+        const exchange = try a.alloc(f64, cells);
+        const displacement = DisplacementOutputs{
+            .matrix_liquid_water_m3 = try a.alloc(f64, cells),
+            .matrix_ice_water_equivalent_m3 = try a.alloc(f64, cells),
+            .macropore_liquid_water_m3 = try a.alloc(f64, cells),
+            .macropore_ice_water_equivalent_m3 = try a.alloc(f64, cells),
+            .advective_enthalpy_megajoules = try a.alloc(f64, cells),
+        };
+        try residualAt(&grid, properties, base, trial, target, residual, scratch, latent, exchange, displacement);
+        enthalpy_rows[variant] = residual[5 * cells + 0];
+    }
+    // Producer parity bound: the two enthalpy rows differ only through the
+    // donor-cap term of the freeze source (time_fraction 0.25), never
+    // through a moved freezing curve. Bound = 4x the cap term.
+    const cap_response_megajoules = 333.0 * shortfall_m3 * 0.25 * 4.0;
+    try std.testing.expect(
+        @abs(enthalpy_rows[1] - enthalpy_rows[0]) <= @max(cap_response_megajoules, 1e-12),
+    );
+}
+
+test "issue-134 entry-frozen matric potential keeps the freeze source constant across the trial liquid" {
+    // issue-134 producer parity, WATSUB invariant: PSISM1/PSISV1 are computed
+    // ONCE per substep call from the entry water content
+    // (watsub.f:203/:1657-1662/:6359) and the Clapeyron freezing temperature
+    // Tfrz = -9.0959e4/(PSISV1-333) (watsub.f:6399; phase_change.zig:291) is
+    // therefore a constant of the whole source evaluation - the legacy
+    // freeze/thaw amount cannot respond to the evolving water inventories
+    // through the potential. The port previously re-derived the matric
+    // potential from the Newton TRIAL liquid inside residualAt, coupling
+    // dTfrz/dliq ~ 3.3e6 K/m3 at the Ottawa layer-0 van Genuchten dry end
+    // (Se ~ 5.6e-4 above the residual, psi ~ -7.456 MPa): at abs hour 43826
+    // (2003 doy 1 h 2, scene-6 entry after the 25.6 K scene-join cliff) the
+    // iteration parked on a true fixed point - rows pinned bit-identical at
+    // R0 == R2 == +8.153207249964045e-10 m3 over 30 iterations (P134D),
+    // Anderson flat 4% worse for every seed (P134F), every ladder rung
+    // failing with SoilPhaseSolverStagnated (P134A/B) - because the enthalpy
+    // row closes onto the trial-fed Tfrz curve, not onto a constant. This
+    // test pins the producer invariant at the coupling site: with the
+    // potential frozen at the entry value (S1, watsub.f parity) the freeze
+    // image is identical for trial liquids one stuck-shortfall apart; with
+    // the potential re-derived from the trial (the old port defect) the
+    // freezing temperature shifts ~2.7e-3 K for the same perturbation and
+    // the images differ.
+    const parameters = phase.FreezeThawParameters{
+        .freezing_potential_numerator_k_megapascal = 9.0959e4,
+        .latent_heat_of_fusion_megajoules_per_m3 = 333,
+        .ice_density_megagrams_per_m3 = 0.917,
+        .heat_capacity_temperature_feedback_per_k = 6.2913e-3,
+        .pure_water_freezing_temperature_k = 273.15,
+    };
+    const layer0_residual: f64 = 0.1484597078610197;
+    const layer0_saturated: f64 = 0.6102195818378569;
+    const layer0_alpha_per_m: f64 = 3.841749994238917;
+    const layer0_n: f64 = 1.8945606880751016;
+    const bulk_m3: f64 = 1.0308800744398336e-2;
+    const entry_liquid_m3: f64 = 1.5334374817289008e-3;
+    const entry_ice_m3: f64 = 4.2623489969429885e-3;
+    const entry_temperature_k: f64 = 264.4215629508019;
+    const osmotic_megapascal: f64 = -2.2160604043940033e-3;
+    const shortfall_m3: f64 = 8.153207249964045e-10;
+
+    const retention_parameters = retention.MualemVanGenuchtenParameters{
+        .residual_water_content_m3_per_m3 = layer0_residual,
+        .saturated_water_content_m3_per_m3 = layer0_saturated,
+        .alpha_per_m = layer0_alpha_per_m,
+        .n = layer0_n,
+        .saturated_hydraulic_conductivity_m_per_h = 1.6e-6,
+    };
+    // Entry potential at the substep-entry water content, clamped like
+    // THETW1 (watsub.f:1657-1659) - exactly what WATSUB feeds to PSISM1.
+    const entry_fraction = entry_liquid_m3 / bulk_m3;
+    const entry_potential_megapascal = try retention_parameters.pressureHeadAtWaterContent(entry_fraction) + osmotic_megapascal;
+
+    // Producer parity: the freezing curve is a function of the entry
+    // potential only, so both trials - and every Newton iterate between
+    // them - price the latent exchange on ONE constant curve, exactly like
+    // WATSUB holding TFREEZ for the whole substep. The donor inventory still
+    // caps the transfer (XNPXX uses the evolving VOLW2/VOLV2), which is the
+    // producer's own single-pass response, not a moving curve.
+    const first = try phase.matrixFreezeThaw(entry_temperature_k, entry_potential_megapascal, entry_liquid_m3, entry_ice_m3, 2.9288752564992967e-2, 0.25, parameters);
+    const second = try phase.matrixFreezeThaw(entry_temperature_k, entry_potential_megapascal, entry_liquid_m3 - shortfall_m3, entry_ice_m3 + shortfall_m3, 2.9288752564992967e-2, 0.25, parameters);
+    try std.testing.expectEqual(first.freezing_temperature_k, second.freezing_temperature_k);
+    // The freeze source must be real and active at this state (entry sits
+    // below the entry freezing curve), so the curve identity above is not a
+    // vacuous inactive-branch check.
+    try std.testing.expect(first.latent_heat_megajoules < 0);
+
+    // The old port defect: re-deriving the potential from the trial liquid
+    // moves the freezing CURVE itself with the Newton step at the dry end.
+    // dTfrz/dliq here (~3.3e6 K/m3 measured on the frozen deck) is what made
+    // the enthalpy row chase a moving target and produced the hour-43826
+    // fixed point; if this ever becomes bit-identical the coupling is gone
+    // and this counterexample must be removed with it.
+    const trial_potential_megapascal = try retention_parameters.pressureHeadAtWaterContent((entry_liquid_m3 - shortfall_m3) / bulk_m3) + osmotic_megapascal;
+    const trial_curve = try phase.matrixFreezeThaw(entry_temperature_k, trial_potential_megapascal, entry_liquid_m3 - shortfall_m3, entry_ice_m3 + shortfall_m3, 2.9288752564992967e-2, 0.25, parameters);
+    try std.testing.expect(trial_curve.freezing_temperature_k != first.freezing_temperature_k);
+    try std.testing.expect(@abs(trial_curve.freezing_temperature_k - first.freezing_temperature_k) > 1e-6);
+    // The frozen-deck amplification receipt: one stuck shortfall (8.15e-10
+    // m3) moved the curve by 2.7e-3 K, four orders above the linear donor
+    // cap response the producer keeps.
+    try std.testing.expect(@abs(trial_curve.freezing_temperature_k - first.freezing_temperature_k) > 1e-4);
 }
