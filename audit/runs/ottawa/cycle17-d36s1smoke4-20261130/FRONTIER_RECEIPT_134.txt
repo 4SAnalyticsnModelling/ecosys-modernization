@@ -1,0 +1,1 @@
+acceptance lane receipt: engine __text 5b4ad757e4c6253ee992 (ship134/a), resume 43824; crossed 43826 clean (issue-134 signature gone); day-lines 2003 doy1..125; frontier hour 46847 SoilWaterSolverStagnated -> issue-135; ERR lines excluded per doctrine families.
