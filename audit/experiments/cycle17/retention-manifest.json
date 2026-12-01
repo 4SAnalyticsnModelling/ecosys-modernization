@@ -1,0 +1,73 @@
+{
+ "policy": "retain-through-F7-and-reproducibility",
+ "artifacts": [
+  {
+   "path": ".tmp/cycle171/ship134/a/engine",
+   "sha256": "050e5649df93c69cee763d88ce520d439e0f9ff04e0fd6ef1f06c21ba5f7d5d8"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/restart.manifest",
+   "sha256": "14a63d2db3a7fd1a55509e7dfdf9b18d18e820cb072137bb5910abd2a6e728d4"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.grid_and_plants.bin",
+   "sha256": "d1c5993f1c76f73d1596d693986090a91ab819253cc448cc5e7f91f280643308"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.landscape_mass_balance.bin",
+   "sha256": "b73503aae3275e420c85fc52ec993216a9cb6d83db3d0364b7ff6595f7f0ad57"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.plant_accounting.bin",
+   "sha256": "0c5d087bc027d763e2a339f47c14b14f7e7895999769f02dafd59ea728b52781"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.plant_canopy.bin",
+   "sha256": "0b6b54077bff9284c304b19a0121fa5071452584265dce0e30b216fd796bbf64"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.plant_development.bin",
+   "sha256": "065cf666a5264f09df63507ca07c7e5e8acf65b54b22093564ce0693d251b6bd"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.plant_metadata.bin",
+   "sha256": "dff9b9029201d0d1117bcc91cc89be4b76e63e4c19e469440c41e7675e3b7db3"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.plant_roots.bin",
+   "sha256": "4a74b028e02019c30e331ad1b58d72c75d79e7f6a1d9fcd7ec1bc3ce5569fc9b"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.soil_biogeochemistry.bin",
+   "sha256": "49fa0f45971da5153c8ce7a785d63c4bb3848b04d87b7a2d30b25f66a2baa5af"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.soil_geometry_and_hydrology.bin",
+   "sha256": "a24c7609ac9f38fdd4758486c45d9693ee99c84a69cdbc4291c01f0547840869"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.soil_organic_matter.bin",
+   "sha256": "1b2e5a27c7403fcc9b3234477ea7db385b75fc474d8eac9f11e7369d17463821"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/43824.solute_gas_and_snow_transport.bin",
+   "sha256": "99dee9f14ef3b376928dbc5b016d29fa2284c93b612d40eec459324d3b32264b"
+  },
+  {
+   "path": "audit/issues/issue-134-soil-heat-stagnation-2003-doy1.md",
+   "sha256": "7396100527408551bfcb0426caa93aa3402a7099a32d83b97756eb444e6bef4f"
+  },
+  {
+   "path": "audit/issues/issue-135-soil-water-stagnation-2003-doy126.md",
+   "sha256": "8c1d8884cfa6e7070ec98f4d1195d12248d39943f92443c611351d3387a7e788"
+  },
+  {
+   "path": "audit/runs/ottawa/FORENSICS_RECEIPT_134.md",
+   "sha256": "14d07aa9b20e0444d4323853292084fd93de6f05c0a59169037cf0ca21640c41"
+  },
+  {
+   "path": "audit/runs/ottawa/cycle17-d36s1smoke4-20261130/stderr.log",
+   "sha256": "7a9beced93b301374b64f103e542c567d8ce9430e56f933981d60aa5f258a24a"
+  }
+ ]
+}
