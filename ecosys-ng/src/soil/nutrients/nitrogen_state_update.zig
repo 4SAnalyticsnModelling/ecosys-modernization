@@ -734,12 +734,24 @@ fn state_updateLayer(context: *ApplyContext, layer: usize) !void {
     for (residue_after) |pool| inline for (ti_compat.fieldViews(organic.ElementPool)) |field| if (!std.math.isFinite(@field(pool, field.name)) or @field(pool, field.name) < 0) return error.InvalidSoilMicrobialStateUpdate;
     for (structural_after) |pool| inline for (ti_compat.fieldViews(organic.ElementPool)) |field| if (!std.math.isFinite(@field(pool, field.name)) or @field(pool, field.name) < 0) return error.InvalidSoilOrganicDecompositionStateUpdate;
     for (humus_after) |pool| inline for (ti_compat.fieldViews(organic.ElementPool)) |field| if (!std.math.isFinite(@field(pool, field.name)) or @field(pool, field.name) < 0) return error.InvalidSoilMicrobialStateUpdate;
+    // issue-136 producer parity: legacy nitro.f:3878-3880 clamps the colonized
+    // litter update with AMIN1(OSC, OSA + DOSAK*OSC/OSCT) so the published
+    // colonized carbon is mathematically incapable of exceeding its host OSC
+    // in the same state update, and nitro.f:3887-3888 clamps OSA<=OSC when the
+    // host is empty. The port computes the increment from the pre-update host
+    // fraction, so at full colonization an increment rounding one ulp above the
+    // post-decomposition host published colonized > host (deck receipt
+    // cycle19-p136repro-20261202: layer=3 index=6, 2.6999203603008046e-2 vs
+    // 2.6999203603008042e-2). Clamp to the host here exactly as the producer
+    // does; non-finite and negative candidates stay fatal and the domain gate
+    // colonized <= host stays enforced after the clamp.
     for (&colonized_after, structural_after) |*colonized, pool| {
         colonized.* = try nonnegativeCandidate(
             colonized.*,
             @max(@abs(colonized.*), @abs(pool.carbon_g_c)),
             error.InvalidSoilLitterColonizationStateUpdate,
         );
+        colonized.* = @min(colonized.*, pool.carbon_g_c);
         if (colonized.* > pool.carbon_g_c) return error.InvalidSoilLitterColonizationStateUpdate;
     }
 
@@ -2352,4 +2364,55 @@ test "failed layer nitrogen state_update publishes no partial state" {
     try std.testing.expectEqualDeep(dissolved_before, organic_state.dissolved[0]);
     try std.testing.expectEqual(@as(f64, 12), signed_ledger[0]);
     try std.testing.expectEqual(@as(f64, 34), co2_ledger[0]);
+}
+
+test "issue-136 colonized litter publishes the AMIN1 host clamp, not a fatal, when the increment rounds past the shrunk host" {
+    // Deck receipt cycle19-p136repro-20261202 (total_hour 55837): structural
+    // index 6 host was 2.6999203603008046e-2 when the hourly colonization step
+    // priced its increment, decomposition then removed a ulp from the host, and
+    // the increment computed against the pre-subtraction host left colonized
+    // one ulp above the post-decomposition host: the producer cannot reach that
+    // state because nitro.f:3878-3880 publishes AMIN1(OSC, OSA + DOSAK*OSC/OSCT)
+    // in the same statement.
+    var reactive_state = try reactive.State.init(std.testing.allocator, 1, 1);
+    defer reactive_state.deinit();
+    var phosphorus_state = try phosphorus.State.init(std.testing.allocator, 1, 1);
+    defer phosphorus_state.deinit();
+    var turnover_state = try turnover.State.init(std.testing.allocator, 1, 1);
+    defer turnover_state.deinit();
+    var colonization_state = try colonization.State.init(std.testing.allocator, 1);
+    defer colonization_state.deinit();
+    var sorption_state = try organic_sorption.State.init(std.testing.allocator, 1);
+    defer sorption_state.deinit();
+    var decomposition_state = try organic_decomposition.State.init(std.testing.allocator, 1);
+    defer decomposition_state.deinit();
+    var chemistry_state = try chemistry.State.init(std.testing.allocator, 1);
+    defer chemistry_state.deinit();
+    chemistry_state.water_mol_per_m3[0] = 55_500;
+    chemistry_state.aqueous[0].ammonium_non_band = 1;
+    chemistry_state.aqueous[0].nitrate_non_band = 1;
+    chemistry_state.aqueous[0].hydrogen = 1;
+    var gas_state = try gas.State.init(std.testing.allocator, 1);
+    defer gas_state.deinit();
+    var organic_state = try organic.State.init(std.testing.allocator, 1);
+    defer organic_state.deinit();
+    var microbial_state = try microbial.State.init(std.testing.allocator, 1, 1, 1, 1);
+    defer microbial_state.deinit();
+    var workspace = try fluxes.State.init(std.testing.allocator, 1, 1);
+    defer workspace.deinit();
+    const host_index = organic.structural_fraction_count + 1;
+    organic_state.structural[host_index].carbon_g_c = 1.0;
+    organic_state.colonized_structural_carbon_g_c[host_index] = 1.0;
+    // the host shrinks by exactly one ulp while the colonization increment was
+    // priced against the pre-subtraction host: colonized lands one ulp above
+    // the host, the exact deck geometry (layer 3 index 6).
+    decomposition_state.structural_decomposition[host_index].carbon_g_c = 2.220446049250313e-16;
+    colonization_state.colonized_carbon_increment_g_c[host_index] = 1.0;
+    var signed_ledger = [_]f64{0};
+    var co2_ledger = [_]f64{0};
+    var context: ApplyContext = .{ .reactive_nitrogen = &reactive_state, .phosphorus_history = &phosphorus_state, .chemistry_state = &chemistry_state, .gas_state = &gas_state, .organic_state = &organic_state, .microbial_state = &microbial_state, .flux_workspace = &workspace, .microbial_turnover = &turnover_state, .litter_colonization = &colonization_state, .organic_sorption = &sorption_state, .organic_decomposition = &decomposition_state, .humus_partition_by_layer = &.{.{ 0.5, 0.5 }}, .water_volume_m3 = &.{1}, .zone_fractions = .{ .ammonium_non_band = 1, .ammonium_band = 0, .nitrate_non_band = 1, .nitrate_band = 0, .phosphate_non_band = 1, .phosphate_band = 0 }, .oxygen_satisfaction_fraction = &.{1}, .redox_satisfaction_fraction = &.{1}, .nitrogen_molar_mass_g_per_mol = 14, .phosphorus_molar_mass_g_per_mol = 31, .negligible_hydrogen_mol = 1e-12, .negligible_carbon_g_c = 1e-12, .fraction_tolerance = 1e-12, .salinity_enabled_by_cell = &.{true}, .soil_layer_capacity = 1, .hourly_signed_heterotrophic_respiration_g_c = &signed_ledger, .hourly_carbon_dioxide_production_g_c = &co2_ledger };
+    try applyTile(&context, .{ .first = 0, .end = 1 });
+    const host_after = organic_state.structural[host_index].carbon_g_c;
+    try std.testing.expect(host_after < 1.0);
+    try std.testing.expectEqual(host_after, organic_state.colonized_structural_carbon_g_c[host_index]);
 }

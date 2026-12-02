@@ -1,0 +1,8 @@
+cycle 19 four-way suites (issue-136 AMIN1 publish clamp + ULP discriminator test)
+Zig 0.17.0 (opt/homebrew), macOS arm64, 2026-12-02
+  zig build test                                exit 0  (bash-7503, full mod-debug suite)
+  zig build test -Doptimize=ReleaseSafe         exit 0  audit/runs/ottawa/cycle19-suites-modrs-20261202/receipt.json (elapsed 309.7s)
+  zig build test-executable                     exit 0  audit/runs/ottawa/cycle19-suites-exedbg-20261202/receipt.json
+  zig build test-executable -Doptimize=ReleaseSafe exit 0 audit/runs/ottawa/cycle19-suites-exers-20261202/receipt.json
+Discriminator: 'issue-136 colonized litter publishes the AMIN1 host clamp...' green;
+sabotage (@min removed) fails with exactly error.InvalidSoilLitterColonizationStateUpdate.

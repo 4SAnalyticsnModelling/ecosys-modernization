@@ -45,7 +45,41 @@ host pool is rejected at :743. These are finiteness/domain gates — publication
 of `colonized > carbon` would be a physically impossible litter state. Fix must
 remove the cause of the overshoot, not the check.
 
-## Hypotheses (UNVERIFIED — cycle 19 diagnosis owns these)
+## ROOT CAUSE (resolved 2026-12-02, probe lane cycle19-p136repro-20261202)
+
+The fork of the 55704 checkpoint with an instrumented build reproduced the
+fatal exactly once (`cycle19-p136repro` + canonical `run.log` append window):
+
+    P136 colonization overshoot FATAL: layer=3 index=6
+    colonized_after=2.6999203603008046e-2 host_carbon=2.6999203603008042e-2
+    increment=1.6576906717641386e-2
+
+Margin dumps show the steady state is `colonized == host` **exactly** for
+every structural litter pool (ratio 1.0 every hour). Inside the fatal hour the
+host pool shrinks by decomposition inside the same state update
+(`nitrogen_state_update.zig` `subtractPool` + `colonized_after -= decomposed.carbon`),
+while the hourly colonization increment was priced upstream against the
+pre-decomposition host. At full colonization the increment therefore lands
+one ulp above the post-decomposition host → `colonized_after > host` by 4.5e-18.
+
+Producer parity: legacy `nitro.f:3878-3880` publishes
+`OSA = AMIN1(OSC, OSA + DOSAK*OSC/OSCT)` in a single statement (and
+`nitro.f:3887-3888` clamps `OSA ≤ OSC` when `OSCT == 0`), so the producer is
+mathematically incapable of publishing colonized > host at this point; the
+port applied the pieces separately and dropped the `AMIN1`.
+
+**Fix** (producer-parity, zero new thresholds): publish `colonized.* =
+@min(colonized.*, pool.carbon_g_c)` at the same site where the port already
+clamps non-negativity — the exact `AMIN1` — keeping the domain gate
+`colonized ≤ host` after it as NaN defense (unchanged semantics: every
+published state satisfies the gate by construction).
+
+Discriminating unit test (exact deck ulp geometry: host 1.0, decomposition
+one ulp, increment priced 1.0 → pre-clamp colonized one ulp over host):
+green with the clamp, RED with `@min` removed, failing with exactly
+`InvalidSoilLitterColonizationStateUpdate` (deck error).
+
+## Hypotheses (historical, superseded by the root cause above)
 
 - H1 (replay-accumulation): rep2 state (advanced through 2002→2003→2004→55704)
   carries a colonized/carbon margin that doy136 tillage/turnover events
