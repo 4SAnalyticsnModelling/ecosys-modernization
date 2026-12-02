@@ -1,0 +1,101 @@
+{
+ "policy": "retain-through-F7-and-reproducibility",
+ "artifacts": [
+  {
+   "path": ".tmp/cycle191/ship136/a/ecosys_ng",
+   "sha256": "e2237583dc06683e52b8e40882e879e613aefdb2c94cb0a2f53c1df147e76006"
+  },
+  {
+   "path": "audit/issues/issue-136-replay1998-doy136-litter-colonization-exceeds-structural-carbon.md",
+   "sha256": "c9debcbd80c1e7ef63ad0109cbc41eb65e32fcd97c30bd71112a9b867524fb0c"
+  },
+  {
+   "path": "audit/runs/ottawa/cycle19-p136fix-20261202/FRONTIER_RECEIPT_136.txt",
+   "sha256": "3d6a2f8f9e4bb4dd4e896c6a8bec8e76bceb0f9128bff84db55c3e9fc92ac70a"
+  },
+  {
+   "path": "audit/runs/ottawa/cycle19-p136fix-20261202/FRONTIER_stderr_partial.log.gz",
+   "sha256": "b2bdffcbaa13b45dc7477ffe5d6971ccc7203a49a9b04682a21048c5bd91a245"
+  },
+  {
+   "path": "audit/runs/ottawa/cycle19-p136fix-20261202/receipt.json",
+   "sha256": "5cefa1ae17286b96295b64142f6c4c8eac9d870472145259ffe90e1f1cdb968a"
+  },
+  {
+   "path": "audit/runs/ottawa/cycle19-suites-20261202/RECEIPT.txt",
+   "sha256": "34e5e0f9925dd34d1a4b86cc9db5fa5a0ec6489ae595219a3e188b76a2c205e4"
+  },
+  {
+   "path": "audit/runs/ottawa/cycle19-suites-modrs-20261202/receipt.json",
+   "sha256": "6e4112584470b3b9ea237bde07d34817d0ce223fbb878cb59604e6c13f19d3b6"
+  },
+  {
+   "path": "audit/runs/ottawa/cycle19-suites-exedbg-20261202/receipt.json",
+   "sha256": "b858933ef0fa5e5a7227aea447bf1127633685e84ee53343338bbfc52d6849ce"
+  },
+  {
+   "path": "audit/runs/ottawa/cycle19-suites-exers-20261202/receipt.json",
+   "sha256": "742d407a03f3e3a8cb2fb93c597ac7200078cbb9203b6b513510069fe051ac95"
+  },
+  {
+   "path": "audit/experiments/cycle19/v21-scoping-decision.md",
+   "sha256": "29b869ee8cc2727b06d24c294f9fb3f8867bc79a9aa1f05bcff658d948d909a6"
+  },
+  {
+   "path": ".tmp/cycle191/dec136/runottawa_output_files/logs/run.log",
+   "sha256": "e770fc3e68d77b1f1265d3e992bafdfff00b73de269cff28ae6ad78cc93e5b30"
+  },
+  {
+   "path": ".tmp/cycle121/v19-deck/runottawa_output_files/logs/run.log.original-20261202",
+   "sha256": "1302a646b14f7a97b22a9e66af809a6384289dd437dbfbfb23fe546c64dca3e4"
+  },
+  {
+   "path": ".tmp/cycle191/dec136/restart.manifest",
+   "sha256": "3a329525ad23655bb509d4439b8a42f646ff7f8145c646c3d37a845e3c26ce40"
+  },
+  {
+   "path": ".tmp/cycle191/dec136/55704.grid_and_plants.bin",
+   "sha256": "26729457c702120222864bff685d1447e7f7835ac7323fd9ec88f4decb557de0"
+  },
+  {
+   "path": ".tmp/cycle191/dec136/55704.landscape_mass_balance.bin",
+   "sha256": "044619d139190c2137e926f5b788342558d748036d9047f4e53df776aa297a38"
+  },
+  {
+   "path": ".tmp/cycle191/dec136/55704.plant_accounting.bin",
+   "sha256": "90702b220be3ff3dae32ecc7e52318e42b317062b8b3b7700ed523442eaca599"
+  },
+  {
+   "path": ".tmp/cycle191/dec136/55704.plant_canopy.bin",
+   "sha256": "388535beb9eac7125ca29bc1b13ea2752d54967f0aca7de59473ff6f312adec4"
+  },
+  {
+   "path": ".tmp/cycle191/dec136/55704.plant_development.bin",
+   "sha256": "065cf666a5264f09df63507ca07c7e5e8acf65b54b22093564ce0693d251b6bd"
+  },
+  {
+   "path": ".tmp/cycle191/dec136/55704.plant_metadata.bin",
+   "sha256": "1b39faeaef0c808e0b6e0f83a0f74493982b688dff7c26da2156a90121cfb910"
+  },
+  {
+   "path": ".tmp/cycle191/dec136/55704.plant_roots.bin",
+   "sha256": "c0b3c5d0bdd322084d6e21fc4cb5984be5c65b7aef24e4c56d9861f2e4d34634"
+  },
+  {
+   "path": ".tmp/cycle191/dec136/55704.soil_biogeochemistry.bin",
+   "sha256": "21ff7e1fbf53ab91ea8386f70c7d819d746d568bb8dbcf32da03abd4ee5d8230"
+  },
+  {
+   "path": ".tmp/cycle191/dec136/55704.soil_geometry_and_hydrology.bin",
+   "sha256": "c89b648e06cc6ee0b942bf2e5a7225b1404902e9ad44c4f4c157972b0503057c"
+  },
+  {
+   "path": ".tmp/cycle191/dec136/55704.soil_organic_matter.bin",
+   "sha256": "7fdf41f72a58a4baaa283886e04fd30af1d08b8d142398f52083fb0a002c35c4"
+  },
+  {
+   "path": ".tmp/cycle191/dec136/55704.solute_gas_and_snow_transport.bin",
+   "sha256": "056a598a7f5ad2f5fa01ef42d1003fbc26623b4cebe257ecdb8b8581255be4c6"
+  }
+ ]
+}
