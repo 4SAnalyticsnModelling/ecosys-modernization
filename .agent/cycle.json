@@ -1,5 +1,9 @@
 {
   "base_commit": "407adaefd02728974aeff93443efc1d0d8876d29",
+  "closure": {
+    "at": "2026-12-02T21:25:31.394059+00:00",
+    "summary": "issue-136 FIXED (2fafe96e): publish colonized litter with producer AMIN1 host clamp (nitro.f:3878-3880 parity); root cause = ulp overshoot when decomposition shrinks the host under a pre-priced colonization increment (deck receipt layer3 idx6 total_hour 55837). Discriminator green + sabotage red; four-way suites exit 0 (Zig 0.17.0); ship136 __text e4f3abc5ad55bcb3f558; fork-deck lane (55704 checkpoint) crossed 55837 with zero hourly-science-failed and zero replay mismatches, rep2 1998 doy136..143 published. 2003 scene-6 annual leg verified complete (365 day rows, zero failures). v21 scoping decision banked (deferred primary-pricing campaign)."
+  },
   "cycle": 19,
   "gates": {
     "G1": {
@@ -528,6 +532,7 @@
     "audit/experiments/cycle19/v21-scoping-decision.md",
     "audit/experiments/cycle19/retention-manifest.json"
   ],
-  "status": "PLANNING",
+  "status": "DECIDED",
+  "sync_status": "PENDING",
   "target": "cycle 19: verify ship135 2003 annual lane completion to natural scene-6 end hour 47520 (EXITED 0, zero science/conservation/replay failures, 2003 scene-6 day-line contract met); bind full lane stderr + completion receipt into cycle-19 evidence; if a NEW boundary error appears first, register issue-136 with standard first-failure evidence. Then record the v21-scoping decision note: entry-frozen conductance as PRIMARY face pricing (from-scratch parity campaign) vs recovery-scoped parity as shipped."
 }
