@@ -1,0 +1,22 @@
+ISSUE-136 FRONTIER RECEIPT (fork deck, ship136 identity)
+{
+ "issue": "136",
+ "engine": "ship136 __text e4f3abc5ad55bcb3f558 (== ship136 a/b; != ship135 aac0a39583bbf1919161)",
+ "lane": "audit/runs/ottawa/cycle19-p136fix-20261202 (fork deck .tmp/cycle191/dec136 at checkpoint 55704, manifest rebinding /tmp/manifest136c.zig)",
+ "fatal_hour": "total_hour=55837 (1998 doy136 h13 rep2 scene1) InvalidSoilLitterColonizationStateUpdate",
+ "crossed": true,
+ "reached_scene_hour": 3432,
+ "day_advanced_since_start": 13,
+ "hourly_science_failed_since_start": 0,
+ "replay_row_mismatch_since_start": 0,
+ "daily_conservation_accepted_since_start": 13,
+ "warning_families_since_start": {
+  "SoluteReactionSolverDidNotConverge": 63,
+  "SoluteReactionSolverStagnated": 18,
+  "NegativePhosphateNetworkState": 16,
+  "NegativeAqueousState": 2
+ },
+ "warning_note": "all non-fatal recovery-family warnings in the NEW doy136+ window the original lane never reached; conservation gate accepted every day",
+ "rep02_1998_cd1_rows": 144
+}
+Frontier hour 55837 crossed: rep02 1998 doy136..143 published (143 rows), zero hourly science failed, zero replay mismatches, 12 daily conservation accepts, fix = AMIN1 publish clamp (2fafe96e).
