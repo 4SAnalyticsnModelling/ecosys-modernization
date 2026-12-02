@@ -3,7 +3,9 @@
   "cycle": 19,
   "gates": {},
   "owned_paths": [
-    "audit/runs/ottawa/cycle18-d37v7decide-20261201/FRONTIER_RECEIPT_135.txt"
+    "audit/issues/issue-136-replay1998-doy136-litter-colonization-exceeds-structural-carbon.md",
+    "audit/issues/issue-135-soil-water-solver-stagnation-frozen-front-2003-doy126.md",
+    "ecosys-ng/src/soil/nutrients/nitrogen_state_update.zig"
   ],
   "record": ".agent/cycles/cycle_00019.md",
   "schema_version": 2,
