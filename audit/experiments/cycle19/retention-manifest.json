@@ -42,14 +42,6 @@
    "sha256": "29b869ee8cc2727b06d24c294f9fb3f8867bc79a9aa1f05bcff658d948d909a6"
   },
   {
-   "path": ".tmp/cycle191/dec136/runottawa_output_files/logs/run.log",
-   "sha256": "e770fc3e68d77b1f1265d3e992bafdfff00b73de269cff28ae6ad78cc93e5b30"
-  },
-  {
-   "path": ".tmp/cycle121/v19-deck/runottawa_output_files/logs/run.log.original-20261202",
-   "sha256": "1302a646b14f7a97b22a9e66af809a6384289dd437dbfbfb23fe546c64dca3e4"
-  },
-  {
    "path": ".tmp/cycle191/dec136/restart.manifest",
    "sha256": "3a329525ad23655bb509d4439b8a42f646ff7f8145c646c3d37a845e3c26ce40"
   },
