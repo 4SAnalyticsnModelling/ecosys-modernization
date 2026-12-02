@@ -4,6 +4,7 @@
     "runottawa"
   ],
   "cwd": "/Users/4sanalyticsnmodelling/Documents/ecosys-modernization/.tmp/cycle121/v19-deck",
+  "elapsed_seconds": 94684.391,
   "environment": {
     "TMPDIR": "/Users/4sanalyticsnmodelling/Documents/ecosys-modernization/.tmp",
     "UV_CACHE_DIR": "/Users/4sanalyticsnmodelling/Documents/ecosys-modernization/.uv-cache",
@@ -11,13 +12,26 @@
     "ZIG_GLOBAL_CACHE_DIR": "/Users/4sanalyticsnmodelling/Documents/ecosys-modernization/ecosys-ng/.zig-cache-global"
   },
   "executable_sha256": "49a4d9edf8c5af14343d1d98b2288139a845e96ee45679d3bf37f488431ce9ba",
+  "exit_code": 1,
+  "launch_error": null,
+  "limitations": "Exit code is process outcome only. Preview is selective; inspect raw logs and prove test counts/completeness.",
   "machine": "arm64",
   "parent_pid": 16001,
   "pid": 16011,
   "platform": "macOS-27.0.1-arm64-arm-64bit",
   "process_start": "Tue  1 Dec 11:13:58 2026",
   "started_unix": 1796145238.544471,
-  "status": "RUNNING",
+  "status": "EXITED",
+  "stderr": {
+    "path": "audit/runs/ottawa/cycle18-d37v7decide-20261201/stderr.log",
+    "sha256": "aa9e1f4ee6df10b2786b22a05de75af5f114faef86ee55f363ab733135405111"
+  },
+  "stdout": {
+    "path": "audit/runs/ottawa/cycle18-d37v7decide-20261201/stdout.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "test_acceptance": "NOT_ASSESSED",
+  "test_count": null,
   "timeout_seconds": null,
   "toolchain": {
     "gfortran": {
